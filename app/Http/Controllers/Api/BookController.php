@@ -3,60 +3,86 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Author;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Models\Publisher;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        $kumpulan_buku = Book::all();
+    use ApiResponse;
 
-        return view('katalog', compact('kumpulan_buku'));
+    /**
+     * GET /api/books
+     * Katalog buku publik dengan filter genre, penerbit, pencarian (q), dan pagination.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $query = Book::with(['author', 'publisher', 'genre'])
+            ->where('is_published', true);
+
+        if ($request->filled('genre')) {
+            $genreName = $request->query('genre');
+            $query->whereHas('genre', fn ($q) => $q->where('name', $genreName));
+        }
+
+        if ($request->filled('publisher')) {
+            $publisherName = $request->query('publisher');
+            $query->whereHas('publisher', fn ($q) => $q->where('name', $publisherName));
+        }
+
+        if ($request->filled('q')) {
+            $keyword = $request->query('q');
+            $query->where(function ($q) use ($keyword) {
+                $q->where('title', 'LIKE', "%{$keyword}%")
+                    ->orWhereHas('author', fn ($sub) => $sub->where('name', 'LIKE', "%{$keyword}%"));
+            });
+        }
+
+        $perPage = min((int) $request->query('per_page', 6), 50);
+        $paginatedBooks = $query->latest()->paginate($perPage);
+
+        return $this->successResponse([
+            'books'      => BookResource::collection($paginatedBooks->items())->resolve(),
+            'pagination' => [
+                'current_page' => $paginatedBooks->currentPage(),
+                'last_page'    => $paginatedBooks->lastPage(),
+                'per_page'     => $paginatedBooks->perPage(),
+                'total'        => $paginatedBooks->total(),
+            ],
+            'filters'    => [
+                'genres'     => Genre::orderBy('name')->pluck('name'),
+                'publishers' => Publisher::orderBy('name')->pluck('name'),
+            ],
+        ], 'Katalog buku berhasil diambil.');
     }
 
-    public function create()
-    {
-        // 1. Tarik semua data dari tabel master di MySQL
-        $kumpulan_penulis = Author::all();
-        $kumpulan_penerbit = Publisher::all();
-        $kumpulan_genre = Genre::all();
-
-        return view('tambah_buku', compact('kumpulan_penulis', 'kumpulan_penerbit', 'kumpulan_genre'));
-    }
-
     /**
-     * Store a newly created resource in storage.
+     * GET /api/books/{slug}
+     * Detail spesifik satu buku berdasarkan slug (atau ID).
      */
-    public function store(Request $request) {}
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(string $slug): JsonResponse
     {
-        //
-    }
+        $book = Book::with(['author', 'publisher', 'genre'])
+            ->where('is_published', true)
+            ->where(function ($q) use ($slug) {
+                $q->where('slug', $slug);
+                if (is_numeric($slug)) {
+                    $q->orWhere('id', (int) $slug);
+                }
+            })
+            ->first();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        if (! $book) {
+            return $this->errorResponse('Buku tidak ditemukan.', 404);
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return $this->successResponse(
+            (new BookResource($book))->resolve(),
+            'Detail buku berhasil diambil.'
+        );
     }
 }
