@@ -125,7 +125,7 @@
                         <span class="book-title" title="{{ $book->title }}">{{ $book->title }}</span>
                         <strong class="book-author" title="{{ $book->author->name }}">{{ $book->author->name }}</strong>
                         <small class="book-genre">{{ $book->genre->name }}</small>
-                        <a class="book-detail-link" href="{{ route('library.index', ['book' => $book->title]) }}">
+                        <a class="book-detail-link" href="{{ route('library.index', ['book' => $book->slug]) }}">
                             <span>Lihat Detail</span>
                             <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
                         </a>
