@@ -75,14 +75,20 @@
                 <!-- Username & Email -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
                         <input 
                             type="text" 
                             name="username" 
+                            required
+                            minlength="3"
+                            maxlength="50"
+                            pattern="[a-zA-Z0-9._]+"
+                            title="Hanya boleh huruf, angka, underscore (_), dan titik (.) tanpa spasi"
                             value="{{ old('username') }}" 
                             placeholder="sarah_admin"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0A2373] focus:ring-1 focus:ring-[#0A2373]"
                         >
+                        <p class="text-[11px] text-slate-400 mt-1">Hanya huruf, angka, underscore (_), dan titik (.), tanpa spasi.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email <span class="text-rose-500">*</span></label>
@@ -114,78 +120,22 @@
             <!-- Peran & Hak Akses Halaman -->
             <div class="space-y-4 pt-2">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
-                    Peran &amp; Hak Akses
+                    Peran &amp; Hak Akses Kelola (Create, Update, Delete)
                 </h2>
 
-                @php
-                    $selectedRole = old('role', 'admin');
-                    $isSuper = in_array($selectedRole, ['super-admin', 'super_admin']);
-                @endphp
-
-                <!-- Pilihan Tingkat Peran -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-2">Tingkat Peran <span class="text-rose-500">*</span></label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0A2373] cursor-pointer transition">
-                            <input 
-                                type="radio" 
-                                name="role" 
-                                value="admin" 
-                                class="mt-0.5 text-[#0A2373] focus:ring-[#0A2373]"
-                                onchange="handleRoleChange(this.value)"
-                                @checked(! $isSuper)
-                            >
-                            <div>
-                                <div class="text-xs font-bold text-slate-800">Admin (Sub Admin)</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Akses terbatas hanya pada halaman yang dipilih di bawah.</div>
-                            </div>
-                        </label>
-
-                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0A2373] cursor-pointer transition">
-                            <input 
-                                type="radio" 
-                                name="role" 
-                                value="super-admin" 
-                                class="mt-0.5 text-[#0A2373] focus:ring-[#0A2373]"
-                                onchange="handleRoleChange(this.value)"
-                                @checked($isSuper)
-                            >
-                            <div>
-                                <div class="text-xs font-bold text-slate-800">Super Admin</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Akses penuh ke semua modul, termasuk Kelola Admin &amp; Izin.</div>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Box Notifikasi Super Admin -->
-                <div id="super-admin-notice" class="{{ $isSuper ? '' : 'hidden' }} p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-[#0A2373]">
-                    <div class="font-semibold flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-sm"></i>
-                        <span>Akses Penuh Super Admin</span>
-                    </div>
-                    <p class="mt-1 text-slate-600 text-[11px]">Akun Super Admin otomatis memiliki izin ke seluruh modul (Dashboard, Publication, Library, Join Us, Partnership, Identitas Konten, dan Kelola Admin).</p>
-                </div>
-
-                <!-- Dropdown Checklist Akses Halaman (1-6 Khusus Sub Admin) -->
-                <div id="sub-admin-privileges-box" class="space-y-2 {{ $isSuper ? 'hidden' : '' }}">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Pilihan Halaman yang Dapat Diakses <span class="text-rose-500">*</span>
-                    </label>
-
+                <div id="privileges-container" class="space-y-2">
                     <div class="relative" id="privilege-dropdown-wrapper">
                         <button 
                             type="button" 
                             id="privilege-dropdown-btn" 
-                            aria-label="Pilih halaman yang dapat diakses"
+                            aria-label="Pilih halaman yang dapat dikelola"
                             onclick="togglePrivilegeDropdown()"
-                            class="w-full flex items-center justify-between px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-left text-xs sm:text-sm hover:border-[#0A2373] focus:outline-none focus:border-[#0A2373] transition cursor-pointer"
+                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-left text-xs sm:text-sm hover:border-[#0A2373] focus:outline-none focus:border-[#0A2373] transition cursor-pointer"
                         >
                             <span id="privilege-summary-text" class="text-slate-700 font-medium truncate">Pilih halaman</span>
                             <i id="privilege-chevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ml-2"></i>
                         </button>
 
-                        <!-- Dropdown Panel with Checkboxes -->
                         <div 
                             id="privilege-dropdown-panel" 
                             class="hidden mt-2 p-3 bg-white border border-slate-200 rounded-xl shadow-lg space-y-2 z-20"
@@ -193,19 +143,16 @@
                             <div class="flex flex-col gap-1" id="privilege-checkboxes">
                                 @php
                                     $availablePages = [
-                                        'dashboard' => ['label' => '01. Dashboard'],
-                                        'publications' => ['label' => '02. Publication'],
-                                        'library' => ['label' => '03. Digital Library'],
-                                        'join-us' => ['label' => '04. Join Us'],
-                                        'media-partners' => ['label' => '05. Partnership'],
-                                        'settings' => ['label' => '06. Identitas & Konten'],
+                                        'publikasi'        => ['label' => '02. Publication'],
+                                        'digital_library'  => ['label' => '03. Digital Library'],
+                                        'join_us'          => ['label' => '04. Join Us'],
+                                        'media_partners'   => ['label' => '05. Partnership'],
+                                        'identitas_konten' => ['label' => '06. Identitas & Konten'],
                                     ];
+                                    $defaultChecked = old('privileges', array_keys($availablePages));
                                 @endphp
 
                                 @foreach ($availablePages as $key => $page)
-                                    @php
-                                        $checked = in_array($key, old('privileges', ['dashboard', 'publications', 'library', 'join-us', 'media-partners', 'settings']));
-                                    @endphp
                                     <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer transition">
                                         <input 
                                             type="checkbox" 
@@ -213,7 +160,7 @@
                                             value="{{ $key }}" 
                                             class="privilege-checkbox mt-0.5 rounded text-[#0A2373] focus:ring-[#0A2373]"
                                             onchange="updatePrivilegeSummary()"
-                                            @checked($checked)
+                                            @checked(in_array($key, $defaultChecked))
                                         >
                                         <span class="text-xs font-semibold text-slate-800">{{ $page['label'] }}</span>
                                     </label>
@@ -221,7 +168,7 @@
                             </div>
                         </div>
                     </div>
-
+                    <p class="text-[11px] text-slate-400">Semua admin tetap memiliki akses lihat (Read) ke seluruh menu termasuk 01. Dashboard.</p>
                 </div>
             </div>
 
@@ -244,21 +191,11 @@
     </div>
 
     <script>
-        function handleRoleChange(role) {
-            const privBox = document.getElementById('sub-admin-privileges-box');
-            const noticeBox = document.getElementById('super-admin-notice');
-            if (role === 'super-admin') {
-                if (privBox) privBox.classList.add('hidden');
-                if (noticeBox) noticeBox.classList.remove('hidden');
-            } else {
-                if (privBox) privBox.classList.remove('hidden');
-                if (noticeBox) noticeBox.classList.add('hidden');
-            }
-        }
-
         function togglePrivilegeDropdown() {
             const panel = document.getElementById('privilege-dropdown-panel');
             const chevron = document.getElementById('privilege-chevron');
+            if (!panel || !chevron) return;
+
             if (panel.classList.contains('hidden')) {
                 panel.classList.remove('hidden');
                 chevron.classList.add('rotate-180');
@@ -271,18 +208,18 @@
         function updatePrivilegeSummary() {
             const checkboxes = document.querySelectorAll('.privilege-checkbox:checked');
             const summaryText = document.getElementById('privilege-summary-text');
+            if (!summaryText) return;
+
             const count = checkboxes.length;
-            
             if (count === 0) {
-                summaryText.textContent = 'Pilih halaman';
-                summaryText.className = 'text-rose-600 font-medium truncate';
+                summaryText.textContent = '0 halaman kelola dipilih (Hanya lihat)';
+                summaryText.className = 'text-slate-500 font-medium truncate';
             } else {
-                summaryText.textContent = `${checkboxes.length} halaman dipilih`;
+                summaryText.textContent = `${count} halaman kelola dipilih`;
                 summaryText.className = 'text-slate-800 font-medium truncate';
             }
         }
 
-        // Initialize state
         document.addEventListener('DOMContentLoaded', () => {
             updatePrivilegeSummary();
         });

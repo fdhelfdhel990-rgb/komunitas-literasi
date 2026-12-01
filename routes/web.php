@@ -44,11 +44,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::middleware(['privilege:dashboard'])->group(function () {
-        Route::get('/admin/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('admin.dashboard');
-    });
+    Route::get('/admin/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
 
     Route::middleware(['privilege:publications'])->group(function () {
         Route::get('/admin/publications', [PublicationController::class, 'indexAdmin'])->name('admin.publications.index');
@@ -94,24 +92,23 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/admin/settings', [SettingController::class, 'update'])->name('admin.settings.update');
     });
 
+    // Route super admin
+    Route::post('/admin/invite', [UserController::class, 'inviteAdmin']);
+
     Route::middleware(['super_admin'])->group(function () {
         Route::get('/admin/users', [UserController::class, 'indexAdmin'])->name('admin.users.index');
         Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
-        Route::get('/admin/users/{id}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
         Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
-        Route::put('/admin/users/{id}', [UserController::class, 'update'])->name('admin.users.update');
-        Route::match(['post', 'patch'], '/admin/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
-        Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');
-        Route::post('/admin/invite', [UserController::class, 'inviteAdmin']);
+        Route::get('/admin/users/{username}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+        Route::put('/admin/users/{username}', [UserController::class, 'update'])->name('admin.users.update');
+
+        Route::patch('/admin/users/{username}/deactivate', [UserController::class, 'deactivate'])->name('admin.users.deactivate');
+        Route::patch('/admin/users/{username}/restore', [UserController::class, 'restore'])->name('admin.users.restore');
+        Route::delete('/admin/users/{username}/force-delete', [UserController::class, 'forceDestroy'])->name('admin.users.force-delete');
+        Route::post('/admin/users/{username}/transfer-super-admin', [UserController::class, 'transferSuperAdmin'])->name('admin.users.transfer-super-admin');
     });
 
-    Route::get('/admin', function () {
-        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
-    });
-    Route::get('/dashboard', function () {
-        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
-    })->name('dashboard');
-    Route::get('/workspace/dashboard', function () {
-        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
-    });
+    Route::redirect('/admin', '/admin/dashboard');
+    Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
+    Route::redirect('/workspace/dashboard', '/admin/dashboard');
 });

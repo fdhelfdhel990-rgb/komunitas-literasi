@@ -29,8 +29,8 @@ class UserFactory extends Factory
             'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'role' => 'admin',
-            'status' => 'approved',
-            'privileges' => ['dashboard', 'publications', 'library', 'join-us', 'media-partners', 'settings'],
+            'status' => 'aktif',
+            'privileges' => User::fullPrivileges(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -43,7 +43,7 @@ class UserFactory extends Factory
     public function pending(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'pending',
+            'status' => 'tidak aktif',
         ]);
     }
 
@@ -53,8 +53,8 @@ class UserFactory extends Factory
     public function superAdmin(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => 'super_admin',
-            'status' => 'approved',
+            'role' => 'super-admin',
+            'status' => 'aktif',
         ]);
     }
 

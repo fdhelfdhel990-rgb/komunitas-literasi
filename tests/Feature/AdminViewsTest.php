@@ -26,7 +26,7 @@ class AdminViewsTest extends TestCase
 
         $this->admin = User::factory()->create([
             'role' => 'admin',
-            'status' => 'approved',
+            'status' => 'aktif',
             'email' => 'testadmin@literasitamsel.id',
         ]);
     }
@@ -47,7 +47,7 @@ class AdminViewsTest extends TestCase
         // 2. Super admin can access /admin/users
         $superAdmin = User::factory()->create([
             'role' => 'super-admin',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
         $response = $this->actingAs($superAdmin)->get('/admin/users');
         $response->assertStatus(200);
@@ -126,9 +126,9 @@ class AdminViewsTest extends TestCase
         $storeRes = $this->actingAs($this->admin)->post('/admin/join-us/events', [
             'title' => 'Festival Membaca Anak Desa',
             'area' => 'Tambun Selatan',
-            'schedule' => '30 November 2026',
-            'deadline' => '25 November 2026',
-            'quota' => '20 Relawan',
+            'schedule' => '2026-11-30',
+            'deadline' => '2026-11-25',
+            'quota' => 20,
             'status' => 'Buka',
             'form_link' => 'https://docs.google.com/forms/d/festival-test',
             'description' => 'Aktivitas literasi dan mendongeng.',
@@ -339,7 +339,7 @@ class AdminViewsTest extends TestCase
     {
         $superAdmin = User::factory()->create([
             'role' => 'super-admin',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
         // 1. Regular sub-admin cannot create users (403 forbidden)
@@ -358,44 +358,45 @@ class AdminViewsTest extends TestCase
             'email' => 'relawan@literasitamsel.org',
             'password' => 'secret123',
             'role' => 'admin',
-            'privileges' => ['dashboard', 'publications'],
+            'privileges' => ['publikasi', 'digital_library'],
         ]);
         $storeRes->assertRedirect('/admin/users');
 
         $this->assertDatabaseHas('users', [
             'email' => 'relawan@literasitamsel.org',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
         $user = User::where('email', 'relawan@literasitamsel.org')->first();
 
-        // 3. Toggle status to pending (nonaktif)
-        $toggleRes = $this->actingAs($superAdmin)->patch('/admin/users/'.$user->id.'/toggle-status');
+        // 3. Deactivate user
+        $toggleRes = $this->actingAs($superAdmin)->patch('/admin/users/'.$user->username.'/deactivate');
         $toggleRes->assertRedirect('/admin/users');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'status' => 'pending',
+            'status' => 'tidak aktif',
         ]);
 
-        // 4. Update user details (status and privileges are editable here)
-        $updateRes = $this->actingAs($superAdmin)->put('/admin/users/'.$user->id, [
+        // 4. Restore and update user details
+        $this->actingAs($superAdmin)->patch('/admin/users/'.$user->username.'/restore')->assertRedirect('/admin/users?tab=inactive');
+        $updateRes = $this->actingAs($superAdmin)->put('/admin/users/'.$user->username, [
             'name' => 'Relawan Senior',
             'username' => 'relawan_senior',
             'email' => 'relawan_senior@literasitamsel.org',
-            'status' => 'approved',
-            'privileges' => ['dashboard', 'publications', 'library'],
+            'privileges' => ['publikasi', 'digital_library', 'join_us'],
         ]);
         $updateRes->assertRedirect('/admin/users');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Relawan Senior',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
-        // 5. Delete user
-        $deleteRes = $this->actingAs($superAdmin)->delete('/admin/users/'.$user->id);
-        $deleteRes->assertRedirect('/admin/users');
-        $this->assertSoftDeleted('users', [
+        // 5. Deactivate and force delete user
+        $this->actingAs($superAdmin)->patch('/admin/users/relawan_senior/deactivate')->assertRedirect('/admin/users');
+        $deleteRes = $this->actingAs($superAdmin)->delete('/admin/users/relawan_senior/force-delete');
+        $deleteRes->assertRedirect('/admin/users?tab=inactive');
+        $this->assertDatabaseMissing('users', [
             'id' => $user->id,
         ]);
     }
@@ -408,8 +409,8 @@ class AdminViewsTest extends TestCase
             'email' => 'calon@literasitamsel.org',
             'password' => Hash::make('password123'),
             'role' => 'admin',
-            'status' => 'pending',
-            'privileges' => ['dashboard'],
+            'status' => 'tidak aktif',
+            'privileges' => ['publikasi' => true],
         ]);
 
         // Attempt login while pending
@@ -421,7 +422,7 @@ class AdminViewsTest extends TestCase
         $this->assertGuest();
 
         // Approve user
-        $pendingUser->update(['status' => 'approved']);
+        $pendingUser->update(['status' => 'aktif']);
 
         // Attempt login while approved
         $approvedLogin = $this->post('/login', [
@@ -613,7 +614,7 @@ class AdminViewsTest extends TestCase
     {
         $superAdmin = User::factory()->create([
             'role' => 'super-admin',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
         // Join Us Event Create & Edit
@@ -626,9 +627,9 @@ class AdminViewsTest extends TestCase
             'title' => 'Event Uji Coba Detail Page',
             'category' => 'Volunteer Event',
             'area' => 'Tambun Selatan',
-            'schedule' => '30 November 2026',
-            'deadline' => '25 November 2026',
-            'quota' => '20 Relawan',
+            'schedule' => '2026-11-30',
+            'deadline' => '2026-11-25',
+            'quota' => 20,
             'status' => 'Buka',
             'description' => 'Deskripsi kegiatan relawan.',
         ]);
@@ -645,8 +646,12 @@ class AdminViewsTest extends TestCase
         $partnerCreateRes->assertStatus(200);
         $partnerCreateRes->assertSee('Tambah Media Partner');
 
-        $partners = MediaPartnerController::getPartners();
-        $targetPartnerId = $partners[0]['id'] ?? 1;
+        $partner = \App\Models\MediaPartner::create([
+            'name' => 'Mitra Uji',
+            'image_path' => 'kai.svg',
+            'created_by' => $superAdmin->id,
+        ]);
+        $targetPartnerId = $partner->id;
         $partnerEditRes = $this->actingAs($this->admin)->get('/admin/media-partners/'.$targetPartnerId.'/edit');
         $partnerEditRes->assertStatus(200);
         $partnerEditRes->assertSee('Edit Media Partner');
@@ -657,7 +662,7 @@ class AdminViewsTest extends TestCase
         $userCreateRes->assertSee('Tambah Admin Baru');
         $userCreateRes->assertDontSee('Status Akun *');
 
-        $userEditRes = $this->actingAs($superAdmin)->get('/admin/users/'.$this->admin->id.'/edit');
+        $userEditRes = $this->actingAs($superAdmin)->get('/admin/users/'.$this->admin->username.'/edit');
         $userEditRes->assertStatus(200);
         $userEditRes->assertSee('Edit Akun Admin');
         $userEditRes->assertDontSee('Status Akun *');
@@ -668,8 +673,8 @@ class AdminViewsTest extends TestCase
         // 1. Sub-admin with restricted permissions
         $subAdmin = User::factory()->create([
             'role' => 'admin',
-            'status' => 'approved',
-            'privileges' => ['dashboard', 'publications'], // only 01 & 02
+            'status' => 'aktif',
+            'privileges' => ['publikasi' => true], // only publications
         ]);
 
         // Can access dashboard & publications
@@ -690,7 +695,7 @@ class AdminViewsTest extends TestCase
         // 2. Super admin has full access to all pages
         $superAdmin = User::factory()->create([
             'role' => 'super-admin',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
         $this->actingAs($superAdmin)->get('/admin/dashboard')->assertStatus(200);

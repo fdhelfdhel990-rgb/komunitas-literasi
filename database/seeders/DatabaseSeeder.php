@@ -16,35 +16,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Super Admin utama
-        $superAdmin = User::updateOrCreate(
-            ['email' => 'fdhelfdhel990@gmail.com'],
-            [
-                'name' => 'Fadhel',
-                'username' => 'fadhel',
-                'password' => Hash::make('password123'),
-                'role' => 'super-admin',
-                'status' => 'approved',
-                'privileges' => null,
-            ]
-        );
+        // User::factory(10)->create();
 
-        // Sub Admin contoh
-        User::updateOrCreate(
-            ['email' => 'dullahmasdul@gmail.com'],
-            [
-                'name' => 'dullah',
-                'username' => 'dullah',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'status' => 'approved',
-                'privileges' => ['dashboard', 'library', 'join-us', 'media-partners', 'settings'],
-            ]
-        );
+        // User::create([
+        //     'name' => 'Test',
+        //     'username' => 'testuser',
+        //     'email' => 'test@example.com',
+        //     'password' => Hash::make('password123'),
+        //     'role' => 'super-admin',
+        //     'privileges' => ['publikasi' => true, 'digital_library' => true, 'join_us' => true],
+        // ]);
 
         $this->call([
+            UserSeeder::class,
             BookSeeder::class,
             PublicationSeeder::class,
+            MediaPartnerSeeder::class,
         ]);
     }
 }

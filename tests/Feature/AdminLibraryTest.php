@@ -18,8 +18,8 @@ class AdminLibraryTest extends TestCase
     {
         return User::factory()->create([
             'role' => 'admin',
-            'status' => 'approved',
-            'privileges' => ['dashboard', 'library'],
+            'status' => 'aktif',
+            'privileges' => ['digital_library' => true],
         ]);
     }
 

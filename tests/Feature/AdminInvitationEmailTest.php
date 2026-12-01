@@ -18,12 +18,11 @@ class AdminInvitationEmailTest extends TestCase
 
     public function test_super_admin_can_create_admin_and_dispatches_invitation_job(): void
     {
-        Queue::fake();
-        Notification::fake();
+        Mail::fake();
 
         $superAdmin = User::factory()->create([
             'role' => 'super-admin',
-            'status' => 'approved',
+            'status' => 'aktif',
         ]);
 
         $response = $this->actingAs($superAdmin)->post(route('admin.users.store'), [
@@ -31,7 +30,7 @@ class AdminInvitationEmailTest extends TestCase
             'username' => 'budisantoso',
             'email' => 'budi@example.com',
             'password' => 'secret123',
-            'privileges' => ['dashboard', 'publications'],
+            'privileges' => ['publikasi', 'digital_library'],
         ]);
 
         $response->assertRedirect(route('admin.users.index'));
@@ -40,12 +39,8 @@ class AdminInvitationEmailTest extends TestCase
             'username' => 'budisantoso',
         ]);
 
-        Queue::assertPushed(SendAdminInvitationJob::class, function ($job) {
-            return $job->user->email === 'budi@example.com' && $job->passwordPlain === 'secret123';
-        });
-
-        Notification::assertSentTo($superAdmin, NewAdminNotification::class, function ($notification) {
-            return $notification->newAdmin->email === 'budi@example.com';
+        Mail::assertSent(InviteAdminMail::class, function ($mail) {
+            return $mail->hasTo('budi@example.com');
         });
     }
 
