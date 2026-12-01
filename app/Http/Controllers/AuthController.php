@@ -58,7 +58,7 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            return redirect()->intended($user->getFirstAccessibleAdminUrl());
         }
 
         RateLimiter::hit($this->throttleKey($request));

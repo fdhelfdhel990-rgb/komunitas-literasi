@@ -121,8 +121,9 @@ class BookController extends Controller
         $authors = Author::orderBy('name')->pluck('name');
         $publishers = Publisher::orderBy('name')->pluck('name');
         $genres = Genre::orderBy('name')->pluck('name');
+        $conditions = Book::allConditions();
 
-        return view('admin.library.create', compact('authors', 'publishers', 'genres'));
+        return view('admin.library.create', compact('authors', 'publishers', 'genres', 'conditions'));
     }
 
     /**
@@ -135,8 +136,9 @@ class BookController extends Controller
         $genres = Genre::pluck('name')->toArray();
         $publishers = Publisher::pluck('name')->toArray();
         $authors = Author::pluck('name')->toArray();
+        $conditions = Book::allConditions();
 
-        return view('admin.library.create', compact('genres', 'publishers', 'authors'));
+        return view('admin.library.create', compact('genres', 'publishers', 'authors', 'conditions'));
     }
 
     /**
@@ -150,7 +152,9 @@ class BookController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'author_name' => ['required', 'string', 'max:255', 'regex:/[\p{L}a-zA-Z]/u'],
             'publisher_name' => ['required', 'string', 'max:255', 'regex:/[\p{L}a-zA-Z]/u'],
-            'genre_name' => ['required', 'string', 'max:255'],
+            'genre_name' => ['required', 'string', 'max:255', 'not_in:__custom__,__delete__'],
+            'condition' => ['nullable', 'string', 'max:50'],
+            'custom_condition' => ['nullable', 'required_if:condition,__custom__', 'string', 'max:50'],
             'isbn' => ['nullable', 'string', 'max:50', 'unique:books,isbn'],
             'description' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
@@ -178,6 +182,10 @@ class BookController extends Controller
             $coverPath = $filename;
         }
 
+        $conditionValue = ($validated['condition'] ?? '') === '__custom__'
+            ? trim($validated['custom_condition'] ?? '')
+            : trim($validated['condition'] ?? '');
+
         Book::create([
             'title' => $validated['title'],
             'slug' => $this->generateUniqueSlug($validated['title']),
@@ -185,6 +193,7 @@ class BookController extends Controller
             'publisher_id' => $publisher->id,
             'genre_id' => $genre->id,
             'isbn' => $validated['isbn'] ?? null,
+            'condition' => $conditionValue ?: 'Baik',
             'description' => $validated['description'] ?? null,
             'cover_path' => $coverPath,
             'is_published' => true,
@@ -215,8 +224,9 @@ class BookController extends Controller
         $genres = Genre::pluck('name')->toArray();
         $publishers = Publisher::pluck('name')->toArray();
         $authors = Author::pluck('name')->toArray();
+        $conditions = Book::allConditions();
 
-        return view('admin.library.edit', compact('book', 'genres', 'publishers', 'authors'));
+        return view('admin.library.edit', compact('book', 'genres', 'publishers', 'authors', 'conditions'));
     }
 
     /**
@@ -229,8 +239,9 @@ class BookController extends Controller
         $authors = Author::orderBy('name')->pluck('name');
         $publishers = Publisher::orderBy('name')->pluck('name');
         $genres = Genre::orderBy('name')->pluck('name');
+        $conditions = Book::allConditions();
 
-        return view('admin.library.edit', compact('book', 'authors', 'publishers', 'genres'));
+        return view('admin.library.edit', compact('book', 'authors', 'publishers', 'genres', 'conditions'));
     }
 
     /**
@@ -244,7 +255,9 @@ class BookController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'author_name' => ['required', 'string', 'max:255', 'regex:/[\p{L}a-zA-Z]/u'],
             'publisher_name' => ['required', 'string', 'max:255', 'regex:/[\p{L}a-zA-Z]/u'],
-            'genre_name' => ['required', 'string', 'max:255'],
+            'genre_name' => ['required', 'string', 'max:255', 'not_in:__custom__,__delete__'],
+            'condition' => ['nullable', 'string', 'max:50'],
+            'custom_condition' => ['nullable', 'required_if:condition,__custom__', 'string', 'max:50'],
             'isbn' => ['nullable', 'string', 'max:50', 'unique:books,isbn,'.$book->id],
             'description' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
@@ -288,6 +301,10 @@ class BookController extends Controller
             ? $this->generateUniqueSlug($validated['title'], $book->id)
             : $book->slug;
 
+        $conditionValue = ($validated['condition'] ?? '') === '__custom__'
+            ? trim($validated['custom_condition'] ?? '')
+            : trim($validated['condition'] ?? '');
+
         $book->update([
             'title' => $validated['title'],
             'slug' => $slug,
@@ -295,6 +312,7 @@ class BookController extends Controller
             'publisher_id' => $publisher->id,
             'genre_id' => $genre->id,
             'isbn' => $validated['isbn'] ?? null,
+            'condition' => $conditionValue ?: ($book->condition ?? 'Baik'),
             'description' => $validated['description'] ?? null,
             'cover_path' => $coverPath,
         ]);
@@ -317,6 +335,64 @@ class BookController extends Controller
         $book->delete();
 
         return redirect()->route('admin.library.index')->with('success', 'Buku "'.$title.'" berhasil dihapus dari katalog!');
+    }
+
+    /**
+     * Delete a genre if no books are using it.
+     */
+    public function destroyGenre(Request $request)
+    {
+        $this->checkPrivilege();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $genre = Genre::where('name', trim($validated['name']))->first();
+
+        if (! $genre) {
+            return response()->json(['message' => 'Genre tidak ditemukan.'], 404);
+        }
+
+        $usedCount = Book::where('genre_id', $genre->id)->count();
+        if ($usedCount > 0) {
+            return response()->json([
+                'message' => 'Genre "'.$genre->name.'" tidak dapat dihapus karena masih digunakan oleh '.$usedCount.' buku.',
+            ], 422);
+        }
+
+        $genreName = $genre->name;
+        $genre->delete();
+
+        return response()->json([
+            'message' => 'Genre "'.$genreName.'" berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Delete a custom physical condition by resetting books using it back to Baik.
+     */
+    public function destroyCondition(Request $request)
+    {
+        $this->checkPrivilege();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50'],
+        ]);
+
+        $name = trim($validated['name']);
+
+        if (in_array($name, Book::CONDITIONS, true)) {
+            return response()->json([
+                'message' => 'Kondisi bawaan "'.$name.'" tidak dapat dihapus.',
+            ], 422);
+        }
+
+        Book::where('condition', $name)->update(['condition' => 'Baik']);
+
+        return response()->json([
+            'message' => 'Kondisi "'.$name.'" berhasil dihapus.',
+        ]);
     }
 
     private function generateUniqueSlug(string $title, ?int $ignoreId = null): string

@@ -30,7 +30,7 @@
         <div class="p-5 sm:p-6 overflow-y-auto">
             <!-- Brand Logo & Mobile Close Button -->
             <div class="mb-7 flex items-center justify-between">
-                <a href="{{ route('admin.dashboard') }}" class="inline-block" aria-label="Dashboard">
+                <a href="{{ auth()->user() ? auth()->user()->getFirstAccessibleAdminUrl() : url('/') }}" class="inline-block" aria-label="Dashboard">
                     <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Komunitas Literasi Remaja Tambun Selatan" class="w-28 sm:w-32 h-auto object-contain">
                 </a>
                 <button 
@@ -203,8 +203,10 @@
     </div>
 
     @php
-        $toastMessage = $errors->first() ?: session('error') ?: session('success');
-        $toastIsError = $errors->any() || session()->has('error');
+        $hasErrors = isset($errors) && $errors->any();
+        $firstError = isset($errors) ? $errors->first() : null;
+        $toastMessage = $firstError ?: session('error') ?: session('success');
+        $toastIsError = $hasErrors || session()->has('error');
     @endphp
     @if ($toastMessage)
         <div id="admin-toast" role="{{ $toastIsError ? 'alert' : 'status' }}" aria-live="polite" class="fixed left-4 right-4 top-20 z-[100] ml-auto flex w-auto max-w-sm items-center justify-between gap-4 rounded-lg border border-slate-200 border-l-4 bg-white px-4 py-3 text-sm text-slate-700 shadow-lg transition-all duration-300 {{ $toastIsError ? 'border-l-rose-500' : 'border-l-emerald-500' }}">

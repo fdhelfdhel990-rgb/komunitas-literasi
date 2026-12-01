@@ -11,15 +11,18 @@
             </nav>
 
             <article class="book-detail-card">
-                <!-- Menggunakan gambar dummy jika cover_path kosong -->
-                <img src="{{ $selectedBook->cover_path ? asset('assets/images/books/'.$selectedBook->cover_path) : 'https://placehold.co/400x600?text=No+Cover' }}" alt="Sampul buku {{ $selectedBook->title }}">
+                <img
+                    src="{{ $selectedBook->cover_path ? asset('assets/images/books/'.$selectedBook->cover_path) : 'https://placehold.co/400x600?text=No+Cover' }}"
+                    alt="Sampul buku {{ $selectedBook->title }}"
+                    onerror="this.onerror=null;this.src='https://placehold.co/400x600?text=No+Cover';"
+                >
                 <div class="book-detail-copy">
                     <h1>{{ $selectedBook->title }}</h1>
                     <dl class="book-detail-facts">
                         <div><dt>Penulis</dt><dd><i class="fa-regular fa-user" aria-hidden="true"></i> {{ $selectedBook->author->name }}</dd></div>
                         <div><dt>Penerbit</dt><dd><i class="fa-solid fa-building" aria-hidden="true"></i> {{ $selectedBook->publisher->name }}</dd></div>
-                        <div><dt>Genre</dt><dd>{{ $selectedBook->genre->name }}</dd></div>
-                        <div><dt>Kondisi Fisik</dt><dd>Baik</dd></div>
+                        <div><dt>Genre</dt><dd><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ $selectedBook->genre->name }}</dd></div>
+                        <div><dt>Kondisi Fisik</dt><dd><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ $selectedBook->condition ?? 'Baik' }}</dd></div>
                     </dl>
                     <h2>Deskripsi Ringkasan Buku</h2>
                     <p>{{ $selectedBook->description ?? 'Belum ada deskripsi.' }}</p>

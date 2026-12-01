@@ -44,15 +44,45 @@ class User extends Authenticatable
         }
 
         if (is_null($this->privileges)) {
-            return true;
+            return false;
         }
 
         $privileges = $this->privileges;
-        if (! is_array($privileges)) {
+        if (is_string($privileges)) {
             $privileges = json_decode($privileges, true) ?? [];
         }
 
-        return in_array($page, $privileges);
+        if (! is_array($privileges)) {
+            return false;
+        }
+
+        return in_array($page, $privileges, true);
+    }
+
+    /**
+     * Get the first admin page URL this user can access.
+     */
+    public function getFirstAccessibleAdminUrl(): string
+    {
+        if ($this->isSuperAdmin() || $this->hasPrivilege('dashboard')) {
+            return route('admin.dashboard');
+        }
+
+        $map = [
+            'publications' => 'admin.publications.index',
+            'library' => 'admin.library.index',
+            'join-us' => 'admin.join-us.index',
+            'media-partners' => 'admin.media-partners.index',
+            'settings' => 'admin.settings.index',
+        ];
+
+        foreach ($map as $priv => $routeName) {
+            if ($this->hasPrivilege($priv)) {
+                return route($routeName);
+            }
+        }
+
+        return route('home');
     }
 
     /**

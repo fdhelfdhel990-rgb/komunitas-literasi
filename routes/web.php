@@ -44,58 +44,74 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/admin/dashboard', function () {
-        if (! Auth::user()->hasPrivilege('dashboard')) {
-            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk mengakses Dashboard.');
-        }
+    Route::middleware(['privilege:dashboard'])->group(function () {
+        Route::get('/admin/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('admin.dashboard');
+    });
 
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+    Route::middleware(['privilege:publications'])->group(function () {
+        Route::get('/admin/publications', [PublicationController::class, 'indexAdmin'])->name('admin.publications.index');
+        Route::get('/admin/publications/create', [PublicationController::class, 'createAdmin'])->name('admin.publications.create');
+        Route::get('/admin/publications/{id}/edit', [PublicationController::class, 'editAdmin'])->name('admin.publications.edit');
+        Route::post('/admin/publications', [PublicationController::class, 'store'])->name('admin.publications.store');
+        Route::put('/admin/publications/{id}', [PublicationController::class, 'update'])->name('admin.publications.update');
+        Route::delete('/admin/publications/{id}', [PublicationController::class, 'destroy'])->name('admin.publications.destroy');
+    });
 
-    Route::get('/admin/publications', [PublicationController::class, 'indexAdmin'])->name('admin.publications.index');
-    Route::get('/admin/publications/create', [PublicationController::class, 'createAdmin'])->name('admin.publications.create');
-    Route::get('/admin/publications/{id}/edit', [PublicationController::class, 'editAdmin'])->name('admin.publications.edit');
-    Route::post('/admin/publications', [PublicationController::class, 'store'])->name('admin.publications.store');
-    Route::put('/admin/publications/{id}', [PublicationController::class, 'update'])->name('admin.publications.update');
-    Route::delete('/admin/publications/{id}', [PublicationController::class, 'destroy'])->name('admin.publications.destroy');
+    Route::middleware(['privilege:library'])->group(function () {
+        Route::get('/admin/library', [BookController::class, 'indexAdmin'])->name('admin.library.index');
+        Route::get('/admin/library/create', [BookController::class, 'create'])->name('admin.library.create');
+        Route::post('/admin/library', [BookController::class, 'store'])->name('admin.library.store');
+        Route::delete('/admin/library/genres', [BookController::class, 'destroyGenre'])->name('admin.library.genres.destroy');
+        Route::delete('/admin/library/conditions', [BookController::class, 'destroyCondition'])->name('admin.library.conditions.destroy');
+        Route::get('/admin/library/{book}/edit', [BookController::class, 'edit'])->name('admin.library.edit');
+        Route::put('/admin/library/{book}', [BookController::class, 'update'])->name('admin.library.update');
+        Route::delete('/admin/library/{book}', [BookController::class, 'destroy'])->name('admin.library.destroy');
+    });
 
-    Route::get('/admin/library', [BookController::class, 'indexAdmin'])->name('admin.library.index');
-    Route::get('/admin/library/create', [BookController::class, 'create'])->name('admin.library.create');
-    Route::post('/admin/library', [BookController::class, 'store'])->name('admin.library.store');
-    Route::get('/admin/library/{book}/edit', [BookController::class, 'edit'])->name('admin.library.edit');
-    Route::put('/admin/library/{book}', [BookController::class, 'update'])->name('admin.library.update');
-    Route::delete('/admin/library/{book}', [BookController::class, 'destroy'])->name('admin.library.destroy');
+    Route::middleware(['privilege:join-us'])->group(function () {
+        Route::get('/admin/join-us', [JoinUsController::class, 'indexAdmin'])->name('admin.join-us.index');
+        Route::get('/admin/join-us/events/create', [JoinUsController::class, 'createEvent'])->name('admin.join-us.events.create');
+        Route::get('/admin/join-us/events/{id}/edit', [JoinUsController::class, 'editEvent'])->name('admin.join-us.events.edit');
+        Route::post('/admin/join-us', [JoinUsController::class, 'updateAdmin'])->name('admin.join-us.update');
+        Route::post('/admin/join-us/events', [JoinUsController::class, 'storeEvent'])->name('admin.join-us.events.store');
+        Route::put('/admin/join-us/events/{id}', [JoinUsController::class, 'updateEvent'])->name('admin.join-us.events.update');
+        Route::delete('/admin/join-us/events/{id}', [JoinUsController::class, 'destroyEvent'])->name('admin.join-us.events.destroy');
+    });
 
-    Route::get('/admin/join-us', [JoinUsController::class, 'indexAdmin'])->name('admin.join-us.index');
-    Route::get('/admin/join-us/events/create', [JoinUsController::class, 'createEvent'])->name('admin.join-us.events.create');
-    Route::get('/admin/join-us/events/{id}/edit', [JoinUsController::class, 'editEvent'])->name('admin.join-us.events.edit');
-    Route::post('/admin/join-us', [JoinUsController::class, 'updateAdmin'])->name('admin.join-us.update');
-    Route::post('/admin/join-us/events', [JoinUsController::class, 'storeEvent'])->name('admin.join-us.events.store');
-    Route::put('/admin/join-us/events/{id}', [JoinUsController::class, 'updateEvent'])->name('admin.join-us.events.update');
-    Route::delete('/admin/join-us/events/{id}', [JoinUsController::class, 'destroyEvent'])->name('admin.join-us.events.destroy');
+    Route::middleware(['privilege:media-partners'])->group(function () {
+        Route::get('/admin/media-partners', [MediaPartnerController::class, 'indexAdmin'])->name('admin.media-partners.index');
+        Route::get('/admin/media-partners/create', [MediaPartnerController::class, 'createAdmin'])->name('admin.media-partners.create');
+        Route::get('/admin/media-partners/{id}/edit', [MediaPartnerController::class, 'editAdmin'])->name('admin.media-partners.edit');
+        Route::post('/admin/media-partners', [MediaPartnerController::class, 'storeAdmin'])->name('admin.media-partners.store');
+        Route::put('/admin/media-partners/{id}', [MediaPartnerController::class, 'updateAdmin'])->name('admin.media-partners.update');
+        Route::delete('/admin/media-partners/{id}', [MediaPartnerController::class, 'destroyAdmin'])->name('admin.media-partners.destroy');
+    });
 
-    Route::get('/admin/media-partners', [MediaPartnerController::class, 'indexAdmin'])->name('admin.media-partners.index');
-    Route::get('/admin/media-partners/create', [MediaPartnerController::class, 'createAdmin'])->name('admin.media-partners.create');
-    Route::get('/admin/media-partners/{id}/edit', [MediaPartnerController::class, 'editAdmin'])->name('admin.media-partners.edit');
-    Route::post('/admin/media-partners', [MediaPartnerController::class, 'storeAdmin'])->name('admin.media-partners.store');
-    Route::put('/admin/media-partners/{id}', [MediaPartnerController::class, 'updateAdmin'])->name('admin.media-partners.update');
-    Route::delete('/admin/media-partners/{id}', [MediaPartnerController::class, 'destroyAdmin'])->name('admin.media-partners.destroy');
+    Route::middleware(['privilege:settings'])->group(function () {
+        Route::get('/admin/settings', [SettingController::class, 'indexAdmin'])->name('admin.settings.index');
+        Route::post('/admin/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+    });
 
-    Route::get('/admin/settings', [SettingController::class, 'indexAdmin'])->name('admin.settings.index');
-    Route::post('/admin/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+    Route::middleware(['super_admin'])->group(function () {
+        Route::get('/admin/users', [UserController::class, 'indexAdmin'])->name('admin.users.index');
+        Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
+        Route::get('/admin/users/{id}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+        Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+        Route::put('/admin/users/{id}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::match(['post', 'patch'], '/admin/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
+        Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');
+        Route::post('/admin/invite', [UserController::class, 'inviteAdmin']);
+    });
 
-    Route::get('/admin/users', [UserController::class, 'indexAdmin'])->name('admin.users.index');
-    Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
-    Route::get('/admin/users/{id}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
-    Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
-    Route::put('/admin/users/{id}', [UserController::class, 'update'])->name('admin.users.update');
-    Route::match(['post', 'patch'], '/admin/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
-    Route::delete('/admin/users/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');
-
-    // Route super admin
-    Route::post('/admin/invite', [UserController::class, 'inviteAdmin']);
-
-    Route::redirect('/admin', '/admin/dashboard');
-    Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
-    Route::redirect('/workspace/dashboard', '/admin/dashboard');
+    Route::get('/admin', function () {
+        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
+    });
+    Route::get('/dashboard', function () {
+        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
+    })->name('dashboard');
+    Route::get('/workspace/dashboard', function () {
+        return redirect(Auth::user()->getFirstAccessibleAdminUrl());
+    });
 });

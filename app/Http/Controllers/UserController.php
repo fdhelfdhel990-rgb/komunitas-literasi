@@ -67,18 +67,25 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:50', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'privileges' => ['required', 'array', 'min:1', 'max:6'],
+            'role' => ['nullable', 'in:admin,super-admin'],
+            'privileges' => ['nullable', 'array'],
             'privileges.*' => ['required', 'string', 'distinct', 'in:dashboard,publications,library,join-us,media-partners,settings'],
         ]);
+
+        $role = $validated['role'] ?? 'admin';
+        $isSuper = in_array($role, ['super-admin', 'super_admin']);
+        if (! $isSuper && (empty($validated['privileges']) || count($validated['privileges']) < 1)) {
+            return back()->withInput()->withErrors(['privileges' => 'Pilih minimal 1 halaman yang dapat diakses oleh Sub Admin.']);
+        }
 
         $user = User::create([
             'name' => $validated['name'],
             'username' => $validated['username'] ?: null,
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'admin',
+            'role' => $role,
             'status' => 'approved',
-            'privileges' => $validated['privileges'],
+            'privileges' => $isSuper ? null : $validated['privileges'],
         ]);
 
         // Kirim email kredensial akun menggunakan Queue Job (Modul Bagian 7)
@@ -124,20 +131,37 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:50', 'unique:users,username,'.$user->id],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'password' => ['nullable', 'string', 'min:6'],
-            'status' => $user->isSuperAdmin() ? ['nullable', 'in:approved'] : ['required', 'in:approved,pending'],
-            'privileges' => $user->isSuperAdmin() ? ['nullable', 'array'] : ['required', 'array', 'min:1', 'max:6'],
+            'role' => ['nullable', 'in:admin,super-admin'],
+            'status' => ['nullable', 'in:approved,pending'],
+            'privileges' => ['nullable', 'array'],
             'privileges.*' => ['required', 'string', 'distinct', 'in:dashboard,publications,library,join-us,media-partners,settings'],
         ]);
 
-        $isSuperAdmin = $user->isSuperAdmin();
+        $role = $validated['role'] ?? $user->role;
+        $status = $validated['status'] ?? $user->status;
+
+        // Prevent Super Admin from changing their own role or deactivating their own account
+        if (Auth::id() === $user->id) {
+            if ($role !== $user->role) {
+                return back()->withInput()->with('error', 'Anda tidak dapat mengubah peran akun Anda sendiri.');
+            }
+            if ($status === 'pending') {
+                return back()->withInput()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+            }
+        }
+
+        $isSuper = in_array($role, ['super-admin', 'super_admin']);
+        if (! $isSuper && (empty($validated['privileges']) || count($validated['privileges']) < 1)) {
+            return back()->withInput()->withErrors(['privileges' => 'Pilih minimal 1 halaman yang dapat diakses oleh Sub Admin.']);
+        }
 
         $userData = [
             'name' => $validated['name'],
             'username' => $validated['username'] ?: null,
             'email' => $validated['email'],
-            'role' => $isSuperAdmin ? $user->role : 'admin',
-            'status' => $isSuperAdmin ? $user->status : $validated['status'],
-            'privileges' => $isSuperAdmin ? $user->privileges : $validated['privileges'],
+            'role' => $role,
+            'status' => $status,
+            'privileges' => $isSuper ? null : $validated['privileges'],
         ];
 
         if (! empty($validated['password'])) {
@@ -190,59 +214,6 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Akun admin "'.$name.'" berhasil dihapus.');
-    }
-
-    public function showLoginForm()
-    {
-        return view('login');
-    }
-
-    public function login(Request $request)
-    {
-        $request->validate([
-            'login_id' => ['required', 'string'],
-            'password' => ['required'],
-        ]);
-
-        $loginId = $request->login_id;
-        $password = $request->password;
-
-        $user = User::withTrashed()
-            ->where('email', $loginId)
-            ->orWhere('username', $loginId)
-            ->first();
-
-        if (! $user || ! Hash::check($password, $user->password)) {
-            return back()->withErrors([
-                'login_id' => 'Email/Username atau password salah.',
-            ])->onlyInput('login_id');
-        }
-
-        if ($user->trashed()) {
-            return back()->withErrors([
-                'login_id' => 'Akun Anda saat ini sedang dinonaktifkan.',
-            ])->onlyInput('login_id');
-        }
-
-        if ($user->status === 'pending') {
-            return back()->withErrors([
-                'login_id' => 'Akun Anda masih dalam status Pending dan menunggu persetujuan dari Super Admin.',
-            ])->onlyInput('login_id');
-        }
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->intended('dashboard');
-    }
-
-    public function logout(Request $request)
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/');
     }
 
     public function inviteAdmin(Request $request)

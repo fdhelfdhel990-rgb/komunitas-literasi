@@ -167,8 +167,9 @@
                     <tr>
                         <th class="px-4 sm:px-6 py-3.5 w-14 text-center">No</th>
                         <th class="px-4 sm:px-6 py-3.5">Buku &amp; Penulis</th>
-                        <th class="px-4 sm:px-6 py-3.5 w-44">Genre</th>
-                        <th class="px-4 sm:px-6 py-3.5 w-40">Penerbit</th>
+                        <th class="px-4 sm:px-6 py-3.5 w-40">Genre</th>
+                        <th class="px-4 sm:px-6 py-3.5 w-36">Penerbit</th>
+                        <th class="px-4 sm:px-6 py-3.5 w-36 text-center">Kondisi</th>
                         <th class="px-4 sm:px-6 py-3.5 w-28 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -213,6 +214,21 @@
                                 {{ $book->publisher->name ?? '-' }}
                             </td>
 
+                            <!-- Kondisi Fisik -->
+                            <td class="px-4 sm:px-6 py-4 text-center whitespace-nowrap">
+                                @php
+                                    $cond = $book->condition ?? 'Baik';
+                                    $condBadge = match($cond) {
+                                        'Baik' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'Tidak Tersedia' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                        default => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    };
+                                @endphp
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $condBadge }}">
+                                    {{ $cond }}
+                                </span>
+                            </td>
+
                             <!-- Actions -->
                             <td class="px-4 sm:px-6 py-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
@@ -237,7 +253,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-12 text-center text-slate-400 text-xs sm:text-sm">
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-400 text-xs sm:text-sm">
                                 <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                                     <i class="fa-solid fa-book-open text-lg"></i>
                                 </div>

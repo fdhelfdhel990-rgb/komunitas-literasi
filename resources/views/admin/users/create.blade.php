@@ -117,9 +117,62 @@
                     Peran &amp; Hak Akses
                 </h2>
 
-                <!-- Dropdown Checklist Akses Halaman (1-6) -->
-                <div id="privileges-container" class="space-y-2">
-                    <!-- Interactive Dropdown Checklist Trigger -->
+                @php
+                    $selectedRole = old('role', 'admin');
+                    $isSuper = in_array($selectedRole, ['super-admin', 'super_admin']);
+                @endphp
+
+                <!-- Pilihan Tingkat Peran -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Tingkat Peran <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0A2373] cursor-pointer transition">
+                            <input 
+                                type="radio" 
+                                name="role" 
+                                value="admin" 
+                                class="mt-0.5 text-[#0A2373] focus:ring-[#0A2373]"
+                                onchange="handleRoleChange(this.value)"
+                                @checked(! $isSuper)
+                            >
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Admin (Sub Admin)</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Akses terbatas hanya pada halaman yang dipilih di bawah.</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0A2373] cursor-pointer transition">
+                            <input 
+                                type="radio" 
+                                name="role" 
+                                value="super-admin" 
+                                class="mt-0.5 text-[#0A2373] focus:ring-[#0A2373]"
+                                onchange="handleRoleChange(this.value)"
+                                @checked($isSuper)
+                            >
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Super Admin</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Akses penuh ke semua modul, termasuk Kelola Admin &amp; Izin.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Box Notifikasi Super Admin -->
+                <div id="super-admin-notice" class="{{ $isSuper ? '' : 'hidden' }} p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-[#0A2373]">
+                    <div class="font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-sm"></i>
+                        <span>Akses Penuh Super Admin</span>
+                    </div>
+                    <p class="mt-1 text-slate-600 text-[11px]">Akun Super Admin otomatis memiliki izin ke seluruh modul (Dashboard, Publication, Library, Join Us, Partnership, Identitas Konten, dan Kelola Admin).</p>
+                </div>
+
+                <!-- Dropdown Checklist Akses Halaman (1-6 Khusus Sub Admin) -->
+                <div id="sub-admin-privileges-box" class="space-y-2 {{ $isSuper ? 'hidden' : '' }}">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Pilihan Halaman yang Dapat Diakses <span class="text-rose-500">*</span>
+                    </label>
+
                     <div class="relative" id="privilege-dropdown-wrapper">
                         <button 
                             type="button" 
@@ -150,6 +203,9 @@
                                 @endphp
 
                                 @foreach ($availablePages as $key => $page)
+                                    @php
+                                        $checked = in_array($key, old('privileges', ['dashboard', 'publications', 'library', 'join-us', 'media-partners', 'settings']));
+                                    @endphp
                                     <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer transition">
                                         <input 
                                             type="checkbox" 
@@ -157,7 +213,7 @@
                                             value="{{ $key }}" 
                                             class="privilege-checkbox mt-0.5 rounded text-[#0A2373] focus:ring-[#0A2373]"
                                             onchange="updatePrivilegeSummary()"
-                                            checked
+                                            @checked($checked)
                                         >
                                         <span class="text-xs font-semibold text-slate-800">{{ $page['label'] }}</span>
                                     </label>
@@ -188,6 +244,18 @@
     </div>
 
     <script>
+        function handleRoleChange(role) {
+            const privBox = document.getElementById('sub-admin-privileges-box');
+            const noticeBox = document.getElementById('super-admin-notice');
+            if (role === 'super-admin') {
+                if (privBox) privBox.classList.add('hidden');
+                if (noticeBox) noticeBox.classList.remove('hidden');
+            } else {
+                if (privBox) privBox.classList.remove('hidden');
+                if (noticeBox) noticeBox.classList.add('hidden');
+            }
+        }
+
         function togglePrivilegeDropdown() {
             const panel = document.getElementById('privilege-dropdown-panel');
             const chevron = document.getElementById('privilege-chevron');

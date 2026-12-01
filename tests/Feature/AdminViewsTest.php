@@ -409,6 +409,7 @@ class AdminViewsTest extends TestCase
             'password' => Hash::make('password123'),
             'role' => 'admin',
             'status' => 'pending',
+            'privileges' => ['dashboard'],
         ]);
 
         // Attempt login while pending

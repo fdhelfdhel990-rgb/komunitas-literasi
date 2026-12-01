@@ -36,7 +36,6 @@
 
 <section class="section journey-section">
     <div class="container">
-        <p class="eyebrow">Publikasi Pilihan</p>
         <h2>Kabar &amp; Perjalanan Gerakan Literasi</h2>
         <div class="card-grid two">
             @forelse ($latestPublications ?? [] as $pub)
