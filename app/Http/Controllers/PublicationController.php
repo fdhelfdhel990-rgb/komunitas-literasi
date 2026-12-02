@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Publication;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -183,6 +184,8 @@ class PublicationController extends Controller
             'created_by' => $userId,
         ]);
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'CREATE', $validated['title']);
+
         return redirect()->route('admin.publications.index')
             ->with('success', 'Publikasi "'.$validated['title'].'" berhasil diterbitkan!');
     }
@@ -243,6 +246,8 @@ class PublicationController extends Controller
         $publication->status = $status;
         $publication->save();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'UPDATE', $validated['title']);
+
         return redirect()->route('admin.publications.index')
             ->with('success', 'Perubahan publikasi "'.$publication->title.'" berhasil disimpan!');
     }
@@ -262,6 +267,8 @@ class PublicationController extends Controller
         }
 
         $publication->delete();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'DELETE', $title);
 
         return redirect()->route('admin.publications.index')
             ->with('success', 'Publikasi "'.$title.'" berhasil dihapus!');

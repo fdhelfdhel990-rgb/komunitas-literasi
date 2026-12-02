@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\JoinUsController as WebJoinUsController;
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Event;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -112,6 +113,13 @@ class JoinUsController extends Controller
         File::ensureDirectoryExists(dirname($path));
         File::put($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
+        LogAdminActivityJob::dispatch(
+            $request->user()?->name ?? 'Admin',
+            'Join Us (API)',
+            'UPDATE',
+            $section === 'volunteer' ? 'Pengaturan Volunteer' : 'Pengaturan Kolaborasi'
+        );
+
         return $this->successResponse($settings[$section], 'Pengaturan Join Us (' . $section . ') berhasil diperbarui!');
     }
 
@@ -166,6 +174,8 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
             'created_by'            => $request->user()->id,
         ]);
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Event Join Us (API)', 'CREATE', $validated['title']);
 
         return $this->successResponse($this->formatEvent($event), 'Event sukarelawan berhasil ditambahkan!', 201);
     }
@@ -246,6 +256,8 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
         ]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Event Join Us (API)', 'UPDATE', $validated['title']);
+
         return $this->successResponse($this->formatEvent($event), 'Event berhasil diperbarui!');
     }
 
@@ -260,6 +272,7 @@ class JoinUsController extends Controller
             return $this->errorResponse('Event tidak ditemukan.', 404);
         }
 
+        $eventName = $event->name;
         if ($event->poster_path && File::exists(public_path('assets/images/events/' . $event->poster_path))) {
             File::delete(public_path('assets/images/events/' . $event->poster_path));
         }
@@ -268,6 +281,8 @@ class JoinUsController extends Controller
         }
 
         $event->delete();
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Event Join Us (API)', 'DELETE', $eventName);
 
         return $this->successResponse(null, 'Event sukarelawan berhasil dihapus!');
     }

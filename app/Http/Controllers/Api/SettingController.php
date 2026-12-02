@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\JoinUsController as WebJoinUsController;
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Event;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -80,6 +81,8 @@ class SettingController extends Controller
         $path = WebSettingController::getStoragePath();
         File::ensureDirectoryExists(dirname($path));
         File::put($path, json_encode($settings, JSON_PRETTY_PRINT));
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Identitas & Pengaturan (API)', 'UPDATE', 'Pengaturan Situs');
 
         return $this->successResponse($settings, 'Pengaturan statistik beranda dan kontak berhasil diperbarui!');
     }

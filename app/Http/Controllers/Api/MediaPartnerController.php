@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\MediaPartnerController as WebMediaPartnerController;
+use App\Jobs\LogAdminActivityJob;
 use App\Http\Resources\PublicationResource;
 use App\Models\MediaPartner;
 use App\Models\Publication;
@@ -79,6 +80,8 @@ class MediaPartnerController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'CREATE', $validated['name']);
+
         return $this->successResponse($this->formatPartner($partner), 'Logo media partner berhasil ditambahkan!', 201);
     }
 
@@ -117,6 +120,8 @@ class MediaPartnerController extends Controller
 
         $partner->save();
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'UPDATE', $validated['name']);
+
         return $this->successResponse($this->formatPartner($partner), 'Media partner berhasil diperbarui!');
     }
 
@@ -131,12 +136,15 @@ class MediaPartnerController extends Controller
             return $this->errorResponse('Media partner tidak ditemukan.', 404);
         }
 
+        $name = $partner->name;
         $filePath = public_path('assets/images/partners/' . $partner->image_path);
         if ($partner->image_path && File::exists($filePath)) {
             @unlink($filePath);
         }
 
         $partner->delete();
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'DELETE', $name);
 
         return $this->successResponse(null, 'Logo media partner berhasil dihapus!');
     }

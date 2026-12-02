@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\MediaPartner;
 use App\Models\Publication;
 use Illuminate\Http\Request;
@@ -168,6 +169,8 @@ class MediaPartnerController extends Controller
             'created_by' => Auth::id(),
         ]);
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'CREATE', $validated['name']);
+
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Logo media partner "' . $validated['name'] . '" berhasil ditambahkan!');
     }
@@ -202,6 +205,8 @@ class MediaPartnerController extends Controller
 
         $partner->save();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'UPDATE', $validated['name']);
+
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Media partner berhasil diperbarui!');
     }
@@ -211,6 +216,7 @@ class MediaPartnerController extends Controller
         $this->checkPrivilege();
 
         $partner = MediaPartner::findOrFail($id);
+        $name = $partner->name;
         $filePath = public_path('assets/images/partners/' . $partner->image_path);
 
         if ($partner->image_path && File::exists($filePath)) {
@@ -218,6 +224,8 @@ class MediaPartnerController extends Controller
         }
 
         $partner->delete();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'DELETE', $name);
 
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Logo media partner berhasil dihapus!');

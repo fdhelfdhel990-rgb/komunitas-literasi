@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -163,6 +164,8 @@ class JoinUsController extends Controller
             $settings['volunteer'] = array_merge($settings['volunteer'], $validated);
             $this->saveSettings($settings);
 
+            LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Join Us', 'UPDATE', 'Pengaturan Volunteer');
+
             return redirect()->route('admin.join-us.index', ['edit' => 'volunteer'])
                 ->with('success', 'Pengaturan tautan formulir "Ikut Volunteer" berhasil diperbarui!');
         } elseif ($section === 'collaboration') {
@@ -177,6 +180,8 @@ class JoinUsController extends Controller
 
             $settings['collaboration'] = array_merge($settings['collaboration'], $validated);
             $this->saveSettings($settings);
+
+            LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Join Us', 'UPDATE', 'Pengaturan Kolaborasi');
 
             return redirect()->route('admin.join-us.index', ['edit' => 'collaboration'])
                 ->with('success', 'Pengaturan tautan formulir "Ajukan Kerja Sama Kolaborasi" berhasil diperbarui!');
@@ -234,6 +239,8 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
             'created_by'            => Auth::id(),
         ]);
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'CREATE', $validated['title']);
 
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event sukarelawan "' . $validated['title'] . '" berhasil ditambahkan!');
@@ -310,6 +317,8 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
         ]);
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'UPDATE', $validated['title']);
+
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event "' . $validated['title'] . '" berhasil diperbarui!');
     }
@@ -319,6 +328,7 @@ class JoinUsController extends Controller
         $this->checkPrivilege();
 
         $event = Event::findOrFail($id);
+        $eventName = $event->name;
 
         if ($event->poster_path && File::exists(public_path('assets/images/events/' . $event->poster_path))) {
             File::delete(public_path('assets/images/events/' . $event->poster_path));
@@ -329,6 +339,8 @@ class JoinUsController extends Controller
         }
 
         $event->delete();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'DELETE', $eventName);
 
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event sukarelawan berhasil dihapus!');

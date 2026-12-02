@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -141,6 +142,8 @@ class SettingController extends Controller
         }
 
         File::put(self::getStoragePath(), json_encode($settings, JSON_PRETTY_PRINT));
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Identitas & Pengaturan', 'UPDATE', 'Pengaturan Situs');
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'Pengaturan statistik beranda dan informasi kontak berhasil diperbarui!');

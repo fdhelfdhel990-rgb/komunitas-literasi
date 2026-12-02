@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\LogAdminActivityJob;
 use App\Http\Resources\PublicationResource;
 use App\Models\Publication;
 use App\Traits\ApiResponse;
@@ -189,6 +190,8 @@ class PublicationController extends Controller
         $publication->load('user');
         $request->merge(['with_content' => true]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'CREATE', $validated['title']);
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Publikasi "' . $publication->title . '" berhasil diterbitkan!', 201);
     }
 
@@ -256,6 +259,8 @@ class PublicationController extends Controller
         $publication->load('user');
         $request->merge(['with_content' => true]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'UPDATE', $validated['title']);
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Perubahan publikasi berhasil disimpan!');
     }
 
@@ -276,6 +281,8 @@ class PublicationController extends Controller
         }
 
         $publication->delete();
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'DELETE', $title);
 
         return $this->successResponse(null, 'Publikasi "' . $title . '" berhasil dihapus!');
     }

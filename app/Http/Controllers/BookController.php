@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Genre;
@@ -206,6 +207,8 @@ class BookController extends Controller
 
         $this->clearBookCache();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'CREATE', $validated['title']);
+
         return redirect()->route('admin.library.index')->with('success', 'Buku "'.$validated['title'].'" berhasil ditambahkan.');
     }
 
@@ -325,6 +328,8 @@ class BookController extends Controller
 
         $this->clearBookCache();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'UPDATE', $validated['title']);
+
         return redirect()->route('admin.library.index')->with('success', 'Data buku berhasil diperbarui.');
     }
 
@@ -343,6 +348,8 @@ class BookController extends Controller
         $book->delete();
 
         $this->clearBookCache();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'DELETE', $title);
 
         return redirect()->route('admin.library.index')->with('success', 'Buku "'.$title.'" berhasil dihapus dari katalog!');
     }
