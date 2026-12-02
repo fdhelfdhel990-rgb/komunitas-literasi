@@ -677,15 +677,18 @@ class AdminViewsTest extends TestCase
             'privileges' => ['publikasi' => true], // only publications
         ]);
 
-        // Can access dashboard & publications
+        // Can access dashboard, publications, and read-only index pages
         $this->actingAs($subAdmin)->get('/admin/dashboard')->assertStatus(200);
         $this->actingAs($subAdmin)->get('/admin/publications')->assertStatus(200);
+        $this->actingAs($subAdmin)->get('/admin/library')->assertStatus(200);
+        $this->actingAs($subAdmin)->get('/admin/join-us')->assertStatus(200);
+        $this->actingAs($subAdmin)->get('/admin/media-partners')->assertStatus(200);
+        $this->actingAs($subAdmin)->get('/admin/settings')->assertStatus(200);
 
-        // Blocked from pages not permitted
-        $this->actingAs($subAdmin)->get('/admin/library')->assertStatus(403);
-        $this->actingAs($subAdmin)->get('/admin/join-us')->assertStatus(403);
-        $this->actingAs($subAdmin)->get('/admin/media-partners')->assertStatus(403);
-        $this->actingAs($subAdmin)->get('/admin/settings')->assertStatus(403);
+        // Blocked from write actions on pages not permitted and from /admin/users
+        $this->actingAs($subAdmin)->get('/admin/library/create')->assertStatus(403);
+        $this->actingAs($subAdmin)->get('/admin/join-us/events/create')->assertStatus(403);
+        $this->actingAs($subAdmin)->get('/admin/media-partners/create')->assertStatus(403);
         $this->actingAs($subAdmin)->get('/admin/users')->assertStatus(403);
 
         // Sidebar for subAdmin does not show Kelola Admin & Izin

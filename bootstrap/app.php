@@ -20,11 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
                      Request::HEADER_X_FORWARDED_PORT |
                      Request::HEADER_X_FORWARDED_PROTO
         );
-
-        $middleware->alias([
-            'privilege' => \App\Http\Middleware\CheckPrivilege::class,
-            'super_admin' => \App\Http\Middleware\CheckSuperAdmin::class,
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
