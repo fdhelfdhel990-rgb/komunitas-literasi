@@ -273,8 +273,6 @@
                             <th class="px-3 sm:px-4 py-3.5 w-16 text-center">Poster</th>
                             <th class="px-4 sm:px-6 py-3.5">Nama Event &amp; Area</th>
                             <th class="px-4 sm:px-6 py-3.5 w-36">Jadwal</th>
-                            <th class="px-4 sm:px-6 py-3.5 w-32">Kuota</th>
-                            <th class="px-4 sm:px-6 py-3.5 w-24 text-center">Status</th>
                             @if ($canManageJoinUs)
                                 <th class="px-4 sm:px-6 py-3.5 w-28 text-center">Aksi</th>
                             @endif
@@ -309,12 +307,6 @@
                                     <i class="fa-regular fa-calendar text-[11px] text-slate-400 mr-1"></i>
                                     {{ $event['schedule'] ?? 'Akan diumumkan' }}
                                 </td>
-                                <td class="px-4 sm:px-6 py-4 text-xs font-medium text-slate-700 whitespace-nowrap">
-                                    {{ $event['quota'] ?? '-' }}
-                                </td>
-                                <td class="px-4 sm:px-6 py-4 text-center text-xs font-medium {{ ($event['status'] ?? 'Buka') === 'Buka' ? 'text-emerald-600' : 'text-slate-400' }}">
-                                    {{ $event['status'] ?? 'Buka' }}
-                                </td>
                                 @if ($canManageJoinUs)
                                     <td class="px-4 sm:px-6 py-4 text-center whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1">
@@ -338,7 +330,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $canManageJoinUs ? 7 : 6 }}" class="px-6 py-8 text-center text-slate-400 text-xs">
+                                <td colspan="{{ $canManageJoinUs ? 5 : 4 }}" class="px-6 py-8 text-center text-slate-400 text-xs">
                                     Belum ada event sukarelawan.
                                 </td>
                             </tr>

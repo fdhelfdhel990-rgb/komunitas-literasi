@@ -33,7 +33,7 @@
                         <p>{{ $event['description'] }}</p>
                         <p class="event-deadline"><strong>Batas Pendaftaran</strong><br>{{ $event['deadline'] ?? 'Belum ditentukan' }}</p>
                         <div class="event-actions">
-                            @if (!empty($event['form_link']) && ($event['status'] ?? 'Buka') === 'Buka')
+                            @if (!empty($event['form_link']))
                                 <a class="btn event-register" href="{{ $event['form_link'] }}" target="_blank" rel="noopener">Daftar Sekarang</a>
                             @else
                                 <button class="btn event-register" type="button" disabled title="Tautan pendaftaran belum tersedia">Daftar Sekarang</button>

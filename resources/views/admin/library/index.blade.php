@@ -87,17 +87,52 @@
                     @endforeach
                 </select>
 
-                <!-- Filter Penerbit -->
-                <select 
-                    name="publisher" 
-                    onchange="this.form.submit()" 
-                    class="admin-simple-select"
-                >
-                    <option value="">Semua Penerbit</option>
-                    @foreach ($publishers as $pubName)
-                        <option value="{{ $pubName }}" @selected(request('publisher') === $pubName)>{{ $pubName }}</option>
-                    @endforeach
-                </select>
+                <!-- Filter Penerbit Searchable (HTML & CSS sederhana) -->
+                <div class="lib-search-dd" id="publisher-dropdown-container">
+                    <input type="hidden" name="publisher" id="filter-publisher-input" value="{{ request('publisher') }}">
+                    <button
+                        type="button"
+                        id="publisher-dropdown-btn"
+                        onclick="togglePublisherDropdown()"
+                        class="admin-simple-select lib-search-dd-btn"
+                    >
+                        <span id="publisher-selected-label">{{ request('publisher') ?: 'Semua Penerbit' }}</span>
+                        <span class="lib-search-dd-caret">&#9662;</span>
+                    </button>
+
+                    <div id="publisher-dropdown-panel" class="lib-search-dd-panel" style="display: none;">
+                        <input
+                            type="text"
+                            id="publisher-search-input"
+                            placeholder="Cari penerbit..."
+                            oninput="filterPublisherOptions(this.value)"
+                            class="lib-search-dd-input"
+                        >
+                        <div id="publisher-options-list" class="lib-search-dd-list">
+                            <div
+                                onclick="selectPublisher('')"
+                                class="publisher-option lib-search-dd-opt {{ !request('publisher') ? 'is-selected' : '' }}"
+                                data-name="semua penerbit"
+                            >
+                                <span>Semua Penerbit</span>
+                                @if(!request('publisher'))<span>&#10003;</span>@endif
+                            </div>
+                            @foreach ($publishers as $pubName)
+                                <div
+                                    onclick="selectPublisher('{{ addslashes($pubName) }}')"
+                                    class="publisher-option lib-search-dd-opt {{ request('publisher') === $pubName ? 'is-selected' : '' }}"
+                                    data-name="{{ strtolower($pubName) }}"
+                                >
+                                    <span>{{ $pubName }}</span>
+                                    @if(request('publisher') === $pubName)<span>&#10003;</span>@endif
+                                </div>
+                            @endforeach
+                            <div id="publisher-no-results" class="lib-search-dd-empty" style="display: none;">
+                                Penerbit tidak ditemukan
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 @if(request('q') || request('genre') || request('publisher'))
                     <a href="{{ route('admin.library.index') }}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs text-rose-600 hover:bg-rose-50 transition flex items-center gap-1.5" title="Reset filter">
@@ -299,7 +334,70 @@
 @endsection
 
 @push('scripts')
+<style>
+    .lib-search-dd { position: relative; display: inline-block; }
+    .lib-search-dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 150px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; font-size: 13px; cursor: pointer; text-align: left; }
+    .lib-search-dd-caret { font-size: 11px; color: #64748b; }
+    .lib-search-dd-panel { position: absolute; right: 0; top: 100%; margin-top: 2px; width: 220px; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; z-index: 40; }
+    .lib-search-dd-input { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; color: #1e293b; margin-bottom: 4px; }
+    .lib-search-dd-input:focus { outline: none; border-color: #64748b; }
+    .lib-search-dd-list { max-height: 180px; overflow-y: auto; }
+    .lib-search-dd-opt { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; font-size: 12px; color: #1e293b; cursor: pointer; }
+    .lib-search-dd-opt:hover { background: #f1f5f9; }
+    .lib-search-dd-opt.is-selected { font-weight: 600; }
+    .lib-search-dd-empty { padding: 8px; text-align: center; font-size: 11px; color: #94a3b8; }
+</style>
 <script>
+    function togglePublisherDropdown() {
+        const panel = document.getElementById('publisher-dropdown-panel');
+        const searchInput = document.getElementById('publisher-search-input');
+        if (!panel) return;
+        const isOpen = panel.style.display !== 'none';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen && searchInput) {
+            searchInput.value = '';
+            filterPublisherOptions('');
+            searchInput.focus();
+        }
+    }
+
+    function filterPublisherOptions(keyword) {
+        keyword = (keyword || '').toLowerCase().trim();
+        const options = document.querySelectorAll('.publisher-option');
+        let visibleCount = 0;
+        options.forEach(opt => {
+            const name = opt.getAttribute('data-name') || '';
+            if (!keyword || name.includes(keyword)) {
+                opt.style.display = 'flex';
+                visibleCount++;
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+        const noRes = document.getElementById('publisher-no-results');
+        if (noRes) {
+            noRes.style.display = visibleCount > 0 ? 'none' : 'block';
+        }
+    }
+
+    function selectPublisher(name) {
+        const input = document.getElementById('filter-publisher-input');
+        if (input) {
+            input.value = name;
+            const panel = document.getElementById('publisher-dropdown-panel');
+            if (panel) panel.style.display = 'none';
+            input.closest('form').submit();
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const container = document.getElementById('publisher-dropdown-container');
+        const panel = document.getElementById('publisher-dropdown-panel');
+        if (container && panel && !container.contains(e.target)) {
+            panel.style.display = 'none';
+        }
+    });
+
     function confirmDeleteBook(id, title) {
         if (confirm(`Apakah Anda yakin ingin menghapus buku "${title}" dari katalog? Data akan dihapus secara permanen.`)) {
             const form = document.getElementById('delete-book-form');

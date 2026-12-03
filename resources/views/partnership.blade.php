@@ -96,14 +96,10 @@
                             >
                         </div>
                         <div class="p-5 flex flex-col flex-1">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-[#0A2373]">
-                                    {{ $pub->category ?? 'Partnership' }}
-                                </span>
-                                <span class="text-xs text-slate-400">
-                                    {{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('d M Y') }}
-                                </span>
-                            </div>
+                            <span class="publication-category">{{ $pub->category ?? 'Partnership' }}</span>
+                            <span class="card-date" style="display: block; margin-bottom: 8px;">
+                                {{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('d F Y') }}
+                            </span>
                             <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#0A2373] transition line-clamp-2 mb-2 font-['Poppins']">
                                 {{ $pub->title }}
                             </h3>
