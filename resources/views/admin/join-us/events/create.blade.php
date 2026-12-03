@@ -79,15 +79,15 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pendaftaran <span class="text-rose-500">*</span></label>
-                    <select name="status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer">
+                    <select name="status" required class="admin-simple-select" style="width: 100%;">
                         <option value="Buka" @selected(old('status', 'Buka') === 'Buka')>Pendaftaran dibuka</option>
                         <option value="Tutup" @selected(old('status') === 'Tutup')>Pendaftaran Berakhir</option>
                     </select>
                 </div>
             </div>
 
-            <!-- 3 Kolom: Jadwal, Deadline, Kuota -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <!-- 2 Kolom: Jadwal & Deadline -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Waktu Pelaksanaan</label>
                     <input 
@@ -107,23 +107,11 @@
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition"
                     >
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kuota Relawan</label>
-                    <input 
-                        type="number" 
-                        name="quota" 
-                        min="1"
-                        value="{{ old('quota', 20) }}" 
-                        placeholder="Contoh: 20"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition"
-                    >
-                </div>
             </div>
 
             <!-- Link Formulir Pendaftaran -->
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Link Formulir Pendaftaran</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tautan Pendaftaran</label>
                 <input 
                     type="url" 
                     name="form_link" 

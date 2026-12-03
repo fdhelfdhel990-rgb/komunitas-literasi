@@ -77,7 +77,7 @@
         <section class="mb-14">
             <div class="mb-6">
                 <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-['Poppins']">
-                    Publikasi &amp; Kabar Kegiatan
+                    Dokumentasi Kegiatan
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">
                     Dokumentasi perjalanan, artikel edukatif, dan liputan berita komunitas bersama mitra.

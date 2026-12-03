@@ -122,13 +122,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tautan Formulir Pendaftaran <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tautan Pendaftaran <span class="text-rose-500">*</span></label>
                         <input type="url" name="form_link" required placeholder="https://docs.google.com/forms/d/... atau https://forms.gle/..." value="{{ old('form_link', $settings['volunteer']['form_link'] ?? '') }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0A2373] transition disabled:bg-slate-50 disabled:text-slate-600">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pendaftaran <span class="text-rose-500">*</span></label>
-                        <select name="status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed">
+                        <select name="status" required class="admin-simple-select" style="width: 100%;">
                             <option value="Buka" @selected(old('status', $settings['volunteer']['status'] ?? '') === 'Buka')>Buka</option>
                             <option value="Tutup" @selected(old('status', $settings['volunteer']['status'] ?? '') === 'Tutup')>Berakhir</option>
                         </select>
@@ -200,7 +200,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pendaftaran <span class="text-rose-500">*</span></label>
-                        <select name="status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed">
+                        <select name="status" required class="admin-simple-select" style="width: 100%;">
                             <option value="Buka" @selected(old('status', $settings['collaboration']['status'] ?? '') === 'Buka')>Buka (Penerimaan Aktif)</option>
                             <option value="Tutup" @selected(old('status', $settings['collaboration']['status'] ?? '') === 'Tutup')>Tutup (Penerimaan Ditutup)</option>
                         </select>

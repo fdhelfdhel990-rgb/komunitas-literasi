@@ -15,9 +15,26 @@
         main > .mb-6.p-4.rounded-xl.bg-rose-50.border-rose-200 {
             display: none !important;
         }
+        select.admin-simple-select {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #1e293b;
+            font-size: 13px;
+        }
+        select.admin-simple-select:focus {
+            outline: none;
+            border-color: #64748b;
+        }
+        select.admin-simple-select:disabled {
+            background-color: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
     </style>
 </head>
-<body class="bg-[#F8FAFC] text-slate-800 font-['Poppins',sans-serif] antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+<body class="bg-[#F8FAFC] text-slate-800 font-['Poppins',sans-serif] antialiased min-h-screen flex flex-col lg:flex-row overflow-x-clip">
 
     <!-- Mobile Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-300 opacity-0" aria-hidden="true"></div>
@@ -25,9 +42,9 @@
     <!-- Sidebar -->
     <aside 
         id="sidebar" 
-        class="fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none"
+        class="fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none"
     >
-        <div class="p-5 sm:p-6 overflow-y-auto">
+        <div class="p-5 sm:p-6 overflow-y-auto flex-1">
             <!-- Brand Logo & Mobile Close Button -->
             <div class="mb-7 flex items-center justify-between">
                 <a href="{{ auth()->user() ? auth()->user()->getFirstAccessibleAdminUrl() : url('/') }}" class="inline-block" aria-label="Dashboard">

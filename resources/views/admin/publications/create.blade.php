@@ -63,33 +63,7 @@
                 >
             </div>
 
-            <!-- 2 Kolom: Kategori Publikasi & Tanggal Publikasi -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Publikasi <span class="text-rose-500">*</span></label>
-                    <select name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer">
-                        <option value="" disabled @selected(old('category') === null)>Pilih kategori</option>
-                        @foreach ($categories as $cat)
-                            <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ $cat }}</option>
-                        @endforeach
-                    </select>
-                    <div class="mt-2 flex gap-2">
-                        <input type="text" id="new-category" maxlength="100" placeholder="Nama kategori baru" class="hidden flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0A2373]">
-                        <button type="button" id="add-category-button" onclick="addPublicationCategory()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#0A2373] hover:bg-slate-50">Tambah kategori</button>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Publikasi <span class="text-rose-500">*</span></label>
-                    <input 
-                        type="date" 
-                        name="published_at" 
-                        required 
-                        value="{{ old('published_at', now()->format('Y-m-d')) }}" 
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer"
-                    >
-                </div>
-            </div>
+            @include('admin.publications.partials.category-source-fields')
 
             <!-- Foto Utama Berita -->
             <div>
@@ -148,7 +122,7 @@
 
             <!-- Isi Berita dengan Toolbar WYSIWYG Real-time -->
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Isi Berita <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Isi Berita <span id="pub-content-required-star" class="text-rose-500">*</span></label>
                 <div class="border border-slate-200 rounded-xl overflow-hidden focus-within:border-[#0A2373] focus-within:ring-1 focus-within:ring-[#0A2373]/20 transition">
                     <!-- Formatting Toolbar (Instant visual preview) -->
                     <div class="bg-slate-50/90 border-b border-slate-200 px-3 py-2 flex items-center gap-1 flex-wrap text-slate-600">
@@ -192,7 +166,7 @@
             <!-- Status Publikasi -->
             <div class="max-w-xs">
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Publikasi <span class="text-rose-500">*</span></label>
-                <select name="status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer">
+                <select name="status" required class="admin-simple-select" style="width: 100%;">
                     <option value="published" @selected(old('status', 'published') === 'published')>Tayang (Publik)</option>
                     <option value="draft" @selected(old('status') === 'draft')>Draf (Disimpan)</option>
                 </select>
@@ -219,30 +193,6 @@
 @endsection
 
 @push('scripts')
-<script>
-    function addPublicationCategory() {
-        const input = document.getElementById('new-category');
-        const select = document.querySelector('select[name="category"]');
-        if (input.classList.contains('hidden')) {
-            input.classList.remove('hidden');
-            input.focus();
-            return;
-        }
-        const category = input.value.trim();
-        if (!category) {
-            input.focus();
-            return;
-        }
-        let option = Array.from(select.options).find(item => item.value.toLowerCase() === category.toLowerCase());
-        if (!option) {
-            option = new Option(category, category);
-            select.add(option);
-        }
-        select.value = option.value;
-        input.value = '';
-        input.classList.add('hidden');
-    }
-</script>
 <style>
     #wysiwyg-editor blockquote {
         border-left: 3px solid #0A2373;

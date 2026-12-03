@@ -86,9 +86,9 @@
                         @if ($paginatedBooks->lastPage() > 1)
                             <nav class="book-pagination" aria-label="Navigasi halaman katalog buku">
                                 @if ($paginatedBooks->currentPage() > 1)
-                                    <a href="{{ $paginatedBooks->previousPageUrl() }}" aria-label="Halaman sebelumnya">&lt;</a>
+                                    <a href="{{ $paginatedBooks->previousPageUrl() }}" class="book-page-arrow" aria-label="Halaman sebelumnya">&lsaquo;</a>
                                 @else
-                                    <span class="disabled" aria-disabled="true" aria-label="Halaman sebelumnya">&lt;</span>
+                                    <span class="book-page-arrow disabled" aria-disabled="true" aria-label="Halaman sebelumnya">&lsaquo;</span>
                                 @endif
                                 
                                 @for ($page = 1; $page <= $paginatedBooks->lastPage(); $page++)
@@ -100,9 +100,9 @@
                                 @endfor
 
                                 @if ($paginatedBooks->hasMorePages())
-                                    <a href="{{ $paginatedBooks->nextPageUrl() }}" aria-label="Halaman berikutnya">&gt;</a>
+                                    <a href="{{ $paginatedBooks->nextPageUrl() }}" class="book-page-arrow" aria-label="Halaman berikutnya">&rsaquo;</a>
                                 @else
-                                    <span class="disabled" aria-disabled="true" aria-label="Halaman berikutnya">&gt;</span>
+                                    <span class="book-page-arrow disabled" aria-disabled="true" aria-label="Halaman berikutnya">&rsaquo;</span>
                                 @endif
                             </nav>
                         @endif

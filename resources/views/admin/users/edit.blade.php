@@ -65,9 +65,6 @@
 
             <!-- Informasi Akun -->
             <div class="space-y-4">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
-                    Informasi Akun
-                </h2>
 
                 <!-- Nama Lengkap -->
                 <div>
@@ -117,7 +114,7 @@
                         type="text" 
                         name="password" 
                         minlength="6" 
-                        placeholder="Minimal 6 karakter jika ingin mengganti"
+                        placeholder="Minimal 6 karakter"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0A2373] focus:ring-1 focus:ring-[#0A2373]"
                     >
                 </div>
@@ -131,7 +128,7 @@
             @if (! $isSuper)
                 <div class="space-y-4 pt-2">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
-                        Peran &amp; Hak Akses Kelola (Create, Update, Delete)
+                        Peran &amp; Hak Akses Kelola
                     </h2>
 
                     <div id="privileges-container" class="space-y-2">

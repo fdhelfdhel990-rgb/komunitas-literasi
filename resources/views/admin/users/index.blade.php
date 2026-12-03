@@ -122,7 +122,6 @@
                         <th class="px-4 sm:px-6 py-3.5">Nama &amp; Email</th>
                         <th class="px-4 sm:px-6 py-3.5">Username</th>
                         <th class="px-4 sm:px-6 py-3.5">Peran</th>
-                        <th class="px-4 sm:px-6 py-3.5 text-center">Status</th>
                         <th class="px-4 sm:px-6 py-3.5 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -151,12 +150,6 @@
                             <td class="px-4 sm:px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg {{ $isSuper ? 'bg-[#E8EEF8] text-[#0A2373]' : 'bg-slate-100 text-slate-700' }} text-xs font-bold">
                                     {{ $isSuper ? 'Super Admin' : 'Admin' }}
-                                </span>
-                            </td>
-                            <td class="px-4 sm:px-6 py-4 text-center">
-                                <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 whitespace-nowrap">
-                                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                                    Aktif
                                 </span>
                             </td>
                             <!-- Action Column (Aktif: Edit & Nonaktifkan) -->
@@ -188,7 +181,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-10 text-center text-slate-400 text-xs sm:text-sm">
+                            <td colspan="5" class="px-6 py-10 text-center text-slate-400 text-xs sm:text-sm">
                                 Tidak ada akun admin yang berstatus aktif.
                             </td>
                         </tr>
@@ -210,7 +203,6 @@
                         <th class="px-4 sm:px-6 py-3.5">Nama &amp; Email</th>
                         <th class="px-4 sm:px-6 py-3.5">Username</th>
                         <th class="px-4 sm:px-6 py-3.5">Peran</th>
-                        <th class="px-4 sm:px-6 py-3.5 text-center">Status</th>
                         <th class="px-4 sm:px-6 py-3.5 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -232,12 +224,6 @@
                             <td class="px-4 sm:px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">
                                     Admin
-                                </span>
-                            </td>
-                            <td class="px-4 sm:px-6 py-4 text-center">
-                                <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 whitespace-nowrap">
-                                    <span class="h-2.5 w-2.5 rounded-full bg-slate-300" aria-hidden="true"></span>
-                                    Nonaktif
                                 </span>
                             </td>
                             <!-- Action Column (Nonaktif: Aktifkan & Hapus Permanen) -->
@@ -271,7 +257,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-10 text-center text-slate-400 text-xs sm:text-sm">
+                            <td colspan="5" class="px-6 py-10 text-center text-slate-400 text-xs sm:text-sm">
                                 Tidak ada akun admin yang dinonaktifkan.
                             </td>
                         </tr>
@@ -310,7 +296,8 @@
                         id="transfer-target-select"
                         required
                         onchange="updateTransferFormAction()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-[#0A2373] focus:ring-1 focus:ring-[#0A2373] transition cursor-pointer"
+                        class="admin-simple-select"
+                        style="width: 100%;"
                     >
                         <option value="">Pilih admin penerima</option>
                         @foreach ($eligibleTransferAdmins as $candidate)

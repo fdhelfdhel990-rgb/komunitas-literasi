@@ -79,7 +79,7 @@
                 <select 
                     name="genre" 
                     onchange="this.form.submit()" 
-                    class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer"
+                    class="admin-simple-select"
                 >
                     <option value="">Semua Genre</option>
                     @foreach ($genres as $genreName)
@@ -87,65 +87,17 @@
                     @endforeach
                 </select>
 
-                <!-- Dropdown Penerbit Searchable -->
-                <div class="relative" id="publisher-dropdown-container">
-                    <input type="hidden" name="publisher" id="filter-publisher-input" value="{{ request('publisher') }}">
-                    <button 
-                        type="button" 
-                        id="publisher-dropdown-btn"
-                        onclick="togglePublisherDropdown()" 
-                        class="inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:border-[#0A2373] transition cursor-pointer min-w-[140px]"
-                    >
-                        <span id="publisher-selected-label" class="truncate max-w-[120px]">{{ request('publisher') ?: 'Semua Penerbit' }}</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                    </button>
-
-                    <div 
-                        id="publisher-dropdown-panel" 
-                        class="hidden absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-slate-200 shadow-xl z-40 p-2 space-y-1.5 origin-top-right"
-                    >
-                        <!-- Search Box inside Dropdown -->
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
-                            <input 
-                                type="text" 
-                                id="publisher-search-input" 
-                                placeholder="Cari penerbit..." 
-                                oninput="filterPublisherOptions(this.value)"
-                                class="w-full pl-7 pr-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0A2373] bg-slate-50/50"
-                            >
-                        </div>
-
-                        <!-- Options List -->
-                        <div id="publisher-options-list" class="max-h-48 overflow-y-auto space-y-0.5 text-xs text-slate-700">
-                            <div 
-                                onclick="selectPublisher('')" 
-                                class="publisher-option px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-between {{ !request('publisher') ? 'bg-[#E8EEF8] text-[#0A2373] font-semibold' : '' }}"
-                                data-name="semua penerbit"
-                            >
-                                <span>Semua Penerbit</span>
-                                @if(!request('publisher'))
-                                    <i class="fa-solid fa-check text-[10px] text-[#0A2373]"></i>
-                                @endif
-                            </div>
-                            @foreach ($publishers as $pubName)
-                                <div 
-                                    onclick="selectPublisher('{{ addslashes($pubName) }}')" 
-                                    class="publisher-option px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-between {{ request('publisher') === $pubName ? 'bg-[#E8EEF8] text-[#0A2373] font-semibold' : '' }}"
-                                    data-name="{{ strtolower($pubName) }}"
-                                >
-                                    <span class="truncate">{{ $pubName }}</span>
-                                    @if(request('publisher') === $pubName)
-                                        <i class="fa-solid fa-check text-[10px] text-[#0A2373]"></i>
-                                    @endif
-                                </div>
-                            @endforeach
-                            <div id="publisher-no-results" class="hidden text-center py-2 text-slate-400 text-[11px]">
-                                Penerbit tidak ditemukan
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Filter Penerbit -->
+                <select 
+                    name="publisher" 
+                    onchange="this.form.submit()" 
+                    class="admin-simple-select"
+                >
+                    <option value="">Semua Penerbit</option>
+                    @foreach ($publishers as $pubName)
+                        <option value="{{ $pubName }}" @selected(request('publisher') === $pubName)>{{ $pubName }}</option>
+                    @endforeach
+                </select>
 
                 @if(request('q') || request('genre') || request('publisher'))
                     <a href="{{ route('admin.library.index') }}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs text-rose-600 hover:bg-rose-50 transition flex items-center gap-1.5" title="Reset filter">
@@ -286,28 +238,28 @@
                 </div>
                 <div class="flex items-center gap-1 self-end sm:self-auto">
                     @if ($books->onFirstPage())
-                        <span class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-                            &lt;
+                        <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-200 text-slate-400 cursor-not-allowed text-[22px] leading-none font-medium inline-flex items-center justify-center">
+                            &lsaquo;
                         </span>
                     @else
                         <a 
                             href="{{ $books->previousPageUrl() }}" 
-                            class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                            class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition text-[22px] leading-none font-medium inline-flex items-center justify-center"
                             title="Halaman sebelumnya"
                         >
-                            &lt;
+                            &lsaquo;
                         </a>
                     @endif
 
                     @for ($p = 1; $p <= $books->lastPage(); $p++)
                         @if ($p == $books->currentPage())
-                            <span class="px-3 py-1.5 rounded-lg bg-[#0A2373] text-white font-['Poppins'] font-bold text-xs">
+                            <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-[#1f237e] bg-[#1f237e] text-white font-['Poppins'] font-semibold text-xs inline-flex items-center justify-center">
                                 {{ $p }}
                             </span>
                         @else
                             <a 
                                 href="{{ $books->url($p) }}" 
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition font-['Poppins'] font-bold text-xs"
+                                class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition font-['Poppins'] font-semibold text-xs inline-flex items-center justify-center"
                             >
                                 {{ $p }}
                             </a>
@@ -317,14 +269,14 @@
                     @if ($books->hasMorePages())
                         <a 
                             href="{{ $books->nextPageUrl() }}" 
-                            class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                            class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition text-[22px] leading-none font-medium inline-flex items-center justify-center"
                             title="Halaman berikutnya"
                         >
-                            &gt;
+                            &rsaquo;
                         </a>
                     @else
-                        <span class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-                            &gt;
+                        <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-200 text-slate-400 cursor-not-allowed text-[22px] leading-none font-medium inline-flex items-center justify-center">
+                            &rsaquo;
                         </span>
                     @endif
                 </div>
@@ -348,58 +300,6 @@
 
 @push('scripts')
 <script>
-    function togglePublisherDropdown() {
-        const panel = document.getElementById('publisher-dropdown-panel');
-        const searchInput = document.getElementById('publisher-search-input');
-        if (!panel) return;
-        
-        if (panel.classList.contains('hidden')) {
-            panel.classList.remove('hidden');
-            setTimeout(() => {
-                if (searchInput) searchInput.focus();
-            }, 50);
-        } else {
-            panel.classList.add('hidden');
-        }
-    }
-
-    function filterPublisherOptions(keyword) {
-        keyword = (keyword || '').toLowerCase().trim();
-        const options = document.querySelectorAll('.publisher-option');
-        let visibleCount = 0;
-        options.forEach(opt => {
-            const name = opt.getAttribute('data-name') || '';
-            if (!keyword || name.includes(keyword)) {
-                opt.style.display = 'flex';
-                visibleCount++;
-            } else {
-                opt.style.display = 'none';
-            }
-        });
-        const noRes = document.getElementById('publisher-no-results');
-        if (noRes) {
-            noRes.classList.toggle('hidden', visibleCount > 0);
-        }
-    }
-
-    function selectPublisher(name) {
-        const input = document.getElementById('filter-publisher-input');
-        if (input) {
-            input.value = name;
-            const panel = document.getElementById('publisher-dropdown-panel');
-            if (panel) panel.classList.add('hidden');
-            input.closest('form').submit();
-        }
-    }
-
-    document.addEventListener('click', function(e) {
-        const container = document.getElementById('publisher-dropdown-container');
-        const panel = document.getElementById('publisher-dropdown-panel');
-        if (container && panel && !container.contains(e.target)) {
-            panel.classList.add('hidden');
-        }
-    });
-
     function confirmDeleteBook(id, title) {
         if (confirm(`Apakah Anda yakin ingin menghapus buku "${title}" dari katalog? Data akan dihapus secara permanen.`)) {
             const form = document.getElementById('delete-book-form');

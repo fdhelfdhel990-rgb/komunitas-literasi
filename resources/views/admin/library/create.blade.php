@@ -85,7 +85,6 @@
                                 placeholder="Contoh: Ahmad Fuadi"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition"
                             >
-                            <span class="text-[11px] text-slate-400 mt-1 block">Harus memuat huruf (kombinasi angka diperbolehkan).</span>
                             <datalist id="authors-list">
                                 @foreach ($authors as $a)
                                     <option value="{{ $a }}"></option>
@@ -106,7 +105,6 @@
                                 placeholder="Contoh: Gramedia"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0A2373] transition"
                             >
-                            <span class="text-[11px] text-slate-400 mt-1 block">Harus memuat huruf (kombinasi angka diperbolehkan).</span>
                             <datalist id="publishers-list">
                                 @foreach ($publishers as $p)
                                     <option value="{{ $p }}"></option>

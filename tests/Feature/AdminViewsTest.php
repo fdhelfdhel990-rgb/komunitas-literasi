@@ -79,7 +79,7 @@ class AdminViewsTest extends TestCase
         $resVol = $this->actingAs($this->admin)->get('/admin/join-us?edit=volunteer');
         $resVol->assertStatus(200);
         $resVol->assertSee('Pengaturan Tautan Formulir Ikut Volunteer');
-        $resVol->assertSee('Tautan Formulir Pendaftaran');
+        $resVol->assertSee('Tautan Pendaftaran');
 
         // 2. Update volunteer form link
         $updateVol = $this->actingAs($this->admin)->post('/admin/join-us', [

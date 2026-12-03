@@ -50,7 +50,10 @@
                         >
                     </div>
                     <div class="card-body" style="display: flex; flex-direction: column; flex: 1;">
-                        <span class="card-label">{{ $pub->category ?? 'Publikasi' }} · {{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('d F Y') }}</span>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span class="publication-category" style="margin-bottom: 0;">{{ $pub->category ?? 'Publikasi' }}</span>
+                            <span class="card-date" style="margin-bottom: 0;">{{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('d F Y') }}</span>
+                        </div>
                         <h3>{{ $pub->title }}</h3>
                         <p>{{ \Illuminate\Support\Str::limit($pub->excerpt ?? strip_tags($pub->content), 130) }}</p>
                     </div>
@@ -61,7 +64,9 @@
                         <img src="{{ asset('assets/images/about/journey-1.jpg') }}" alt="Gerobak Angkasa Perpustakaan Keliling" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;">
                     </div>
                     <div class="card-body">
-                        <span class="card-label">Program Unggulan</span>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span class="publication-category" style="margin-bottom: 0;">Program Unggulan</span>
+                        </div>
                         <h3>Gerobak Angkasa: Perpustakaan Keliling Komunitas</h3>
                         <p>Gerobak Angkasa membawa ratusan buku bacaan anak langsung ke lingkungan tempat tinggal mereka di Tambun Selatan.</p>
                     </div>
@@ -71,7 +76,9 @@
                         <img src="{{ asset('assets/images/about/journey-2.jpg') }}" alt="Kelas Membaca dan Dokumentasi Relawan" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;">
                     </div>
                     <div class="card-body">
-                        <span class="card-label">Aktivitas Literasi</span>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span class="publication-category" style="margin-bottom: 0;">Aktivitas Literasi</span>
+                        </div>
                         <h3>Kelas Membaca &amp; Dokumentasi Relawan</h3>
                         <p>Kegiatan membaca bersama dan mendongeng rutin diselenggarakan untuk menghidupkan minat baca anak-anak binaan.</p>
                     </div>
