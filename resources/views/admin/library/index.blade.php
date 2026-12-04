@@ -79,7 +79,7 @@
                 <select 
                     name="genre" 
                     onchange="this.form.submit()" 
-                    class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-[#0A2373] transition cursor-pointer"
+                    class="admin-simple-select"
                 >
                     <option value="">Semua Genre</option>
                     @foreach ($genres as $genreName)
@@ -87,60 +87,47 @@
                     @endforeach
                 </select>
 
-                <!-- Dropdown Penerbit Searchable -->
-                <div class="relative" id="publisher-dropdown-container">
+                <!-- Filter Penerbit Searchable (HTML & CSS sederhana) -->
+                <div class="lib-search-dd" id="publisher-dropdown-container">
                     <input type="hidden" name="publisher" id="filter-publisher-input" value="{{ request('publisher') }}">
-                    <button 
-                        type="button" 
+                    <button
+                        type="button"
                         id="publisher-dropdown-btn"
-                        onclick="togglePublisherDropdown()" 
-                        class="inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:border-[#0A2373] transition cursor-pointer min-w-[140px]"
+                        onclick="togglePublisherDropdown()"
+                        class="admin-simple-select lib-search-dd-btn"
                     >
-                        <span id="publisher-selected-label" class="truncate max-w-[120px]">{{ request('publisher') ?: 'Semua Penerbit' }}</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        <span id="publisher-selected-label">{{ request('publisher') ?: 'Semua Penerbit' }}</span>
+                        <span class="lib-search-dd-caret">&#9662;</span>
                     </button>
 
-                    <div 
-                        id="publisher-dropdown-panel" 
-                        class="hidden absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-slate-200 shadow-xl z-40 p-2 space-y-1.5 origin-top-right"
-                    >
-                        <!-- Search Box inside Dropdown -->
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
-                            <input 
-                                type="text" 
-                                id="publisher-search-input" 
-                                placeholder="Cari penerbit..." 
-                                oninput="filterPublisherOptions(this.value)"
-                                class="w-full pl-7 pr-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0A2373] bg-slate-50/50"
-                            >
-                        </div>
-
-                        <!-- Options List -->
-                        <div id="publisher-options-list" class="max-h-48 overflow-y-auto space-y-0.5 text-xs text-slate-700">
-                            <div 
-                                onclick="selectPublisher('')" 
-                                class="publisher-option px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-between {{ !request('publisher') ? 'bg-[#E8EEF8] text-[#0A2373] font-semibold' : '' }}"
+                    <div id="publisher-dropdown-panel" class="lib-search-dd-panel" style="display: none;">
+                        <input
+                            type="text"
+                            id="publisher-search-input"
+                            placeholder="Cari penerbit..."
+                            oninput="filterPublisherOptions(this.value)"
+                            class="lib-search-dd-input"
+                        >
+                        <div id="publisher-options-list" class="lib-search-dd-list">
+                            <div
+                                onclick="selectPublisher('')"
+                                class="publisher-option lib-search-dd-opt {{ !request('publisher') ? 'is-selected' : '' }}"
                                 data-name="semua penerbit"
                             >
                                 <span>Semua Penerbit</span>
-                                @if(!request('publisher'))
-                                    <i class="fa-solid fa-check text-[10px] text-[#0A2373]"></i>
-                                @endif
+                                @if(!request('publisher'))<span>&#10003;</span>@endif
                             </div>
                             @foreach ($publishers as $pubName)
-                                <div 
-                                    onclick="selectPublisher('{{ addslashes($pubName) }}')" 
-                                    class="publisher-option px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-between {{ request('publisher') === $pubName ? 'bg-[#E8EEF8] text-[#0A2373] font-semibold' : '' }}"
+                                <div
+                                    onclick="selectPublisher('{{ addslashes($pubName) }}')"
+                                    class="publisher-option lib-search-dd-opt {{ request('publisher') === $pubName ? 'is-selected' : '' }}"
                                     data-name="{{ strtolower($pubName) }}"
                                 >
-                                    <span class="truncate">{{ $pubName }}</span>
-                                    @if(request('publisher') === $pubName)
-                                        <i class="fa-solid fa-check text-[10px] text-[#0A2373]"></i>
-                                    @endif
+                                    <span>{{ $pubName }}</span>
+                                    @if(request('publisher') === $pubName)<span>&#10003;</span>@endif
                                 </div>
                             @endforeach
-                            <div id="publisher-no-results" class="hidden text-center py-2 text-slate-400 text-[11px]">
+                            <div id="publisher-no-results" class="lib-search-dd-empty" style="display: none;">
                                 Penerbit tidak ditemukan
                             </div>
                         </div>
@@ -286,28 +273,28 @@
                 </div>
                 <div class="flex items-center gap-1 self-end sm:self-auto">
                     @if ($books->onFirstPage())
-                        <span class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-                            &lt;
+                        <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-200 text-slate-400 cursor-not-allowed text-[22px] leading-none font-medium inline-flex items-center justify-center">
+                            &lsaquo;
                         </span>
                     @else
                         <a 
                             href="{{ $books->previousPageUrl() }}" 
-                            class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                            class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition text-[22px] leading-none font-medium inline-flex items-center justify-center"
                             title="Halaman sebelumnya"
                         >
-                            &lt;
+                            &lsaquo;
                         </a>
                     @endif
 
                     @for ($p = 1; $p <= $books->lastPage(); $p++)
                         @if ($p == $books->currentPage())
-                            <span class="px-3 py-1.5 rounded-lg bg-[#0A2373] text-white font-['Poppins'] font-bold text-xs">
+                            <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-[#1f237e] bg-[#1f237e] text-white font-['Poppins'] font-semibold text-xs inline-flex items-center justify-center">
                                 {{ $p }}
                             </span>
                         @else
                             <a 
                                 href="{{ $books->url($p) }}" 
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition font-['Poppins'] font-bold text-xs"
+                                class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition font-['Poppins'] font-semibold text-xs inline-flex items-center justify-center"
                             >
                                 {{ $p }}
                             </a>
@@ -317,14 +304,14 @@
                     @if ($books->hasMorePages())
                         <a 
                             href="{{ $books->nextPageUrl() }}" 
-                            class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                            class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-300 text-slate-900 bg-white hover:border-[#1f237e] hover:text-[#1f237e] transition text-[22px] leading-none font-medium inline-flex items-center justify-center"
                             title="Halaman berikutnya"
                         >
-                            &gt;
+                            &rsaquo;
                         </a>
                     @else
-                        <span class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-                            &gt;
+                        <span class="min-w-[36px] h-[36px] px-2.5 rounded-md border border-slate-200 text-slate-400 cursor-not-allowed text-[22px] leading-none font-medium inline-flex items-center justify-center">
+                            &rsaquo;
                         </span>
                     @endif
                 </div>
@@ -347,19 +334,30 @@
 @endsection
 
 @push('scripts')
+<style>
+    .lib-search-dd { position: relative; display: inline-block; }
+    .lib-search-dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 150px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; font-size: 13px; cursor: pointer; text-align: left; }
+    .lib-search-dd-caret { font-size: 11px; color: #64748b; }
+    .lib-search-dd-panel { position: absolute; right: 0; top: 100%; margin-top: 2px; width: 220px; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; z-index: 40; }
+    .lib-search-dd-input { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; color: #1e293b; margin-bottom: 4px; }
+    .lib-search-dd-input:focus { outline: none; border-color: #64748b; }
+    .lib-search-dd-list { max-height: 180px; overflow-y: auto; }
+    .lib-search-dd-opt { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; font-size: 12px; color: #1e293b; cursor: pointer; }
+    .lib-search-dd-opt:hover { background: #f1f5f9; }
+    .lib-search-dd-opt.is-selected { font-weight: 600; }
+    .lib-search-dd-empty { padding: 8px; text-align: center; font-size: 11px; color: #94a3b8; }
+</style>
 <script>
     function togglePublisherDropdown() {
         const panel = document.getElementById('publisher-dropdown-panel');
         const searchInput = document.getElementById('publisher-search-input');
         if (!panel) return;
-        
-        if (panel.classList.contains('hidden')) {
-            panel.classList.remove('hidden');
-            setTimeout(() => {
-                if (searchInput) searchInput.focus();
-            }, 50);
-        } else {
-            panel.classList.add('hidden');
+        const isOpen = panel.style.display !== 'none';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen && searchInput) {
+            searchInput.value = '';
+            filterPublisherOptions('');
+            searchInput.focus();
         }
     }
 
@@ -378,7 +376,7 @@
         });
         const noRes = document.getElementById('publisher-no-results');
         if (noRes) {
-            noRes.classList.toggle('hidden', visibleCount > 0);
+            noRes.style.display = visibleCount > 0 ? 'none' : 'block';
         }
     }
 
@@ -387,16 +385,16 @@
         if (input) {
             input.value = name;
             const panel = document.getElementById('publisher-dropdown-panel');
-            if (panel) panel.classList.add('hidden');
+            if (panel) panel.style.display = 'none';
             input.closest('form').submit();
         }
     }
 
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const container = document.getElementById('publisher-dropdown-container');
         const panel = document.getElementById('publisher-dropdown-panel');
         if (container && panel && !container.contains(e.target)) {
-            panel.classList.add('hidden');
+            panel.style.display = 'none';
         }
     });
 

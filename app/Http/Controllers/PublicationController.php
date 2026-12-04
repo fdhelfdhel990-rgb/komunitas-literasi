@@ -105,7 +105,7 @@ class PublicationController extends Controller
 
         $articles = $query->latest('published_at')->paginate(6)->withQueryString();
 
-        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership'];
+        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership', 'Liputan Media'];
         $categories = array_values(array_unique(array_merge($defaultCategories, Publication::pluck('category')->filter()->unique()->values()->toArray())));
 
         return view('admin.publications.index', compact('articles', 'categories'));
@@ -118,7 +118,7 @@ class PublicationController extends Controller
     {
         $this->checkPrivilege();
 
-        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership'];
+        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership', 'Liputan Media'];
         $categories = array_values(array_unique(array_merge($defaultCategories, Publication::pluck('category')->filter()->unique()->values()->toArray())));
 
         return view('admin.publications.create', compact('categories'));
@@ -132,7 +132,7 @@ class PublicationController extends Controller
         $this->checkPrivilege();
 
         $article = Publication::with('user')->findOrFail($id);
-        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership'];
+        $defaultCategories = ['Kajian', 'Pendidikan', 'Sosial', 'Berita Komunitas', 'Opini & Literasi', 'Partnership', 'Liputan Media'];
         $categories = array_values(array_unique(array_merge($defaultCategories, Publication::pluck('category')->filter()->unique()->values()->toArray())));
 
         return view('admin.publications.edit', compact('article', 'categories'));
@@ -152,6 +152,7 @@ class PublicationController extends Controller
             'content' => ['required', 'string'],
             'status' => ['nullable', 'string', 'in:published,draft,Tayang,Draf'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240'],
+            'external_link' => ['nullable', 'url', 'max:500'],
         ]);
 
         $status = in_array($validated['status'] ?? 'published', ['published', 'Tayang']) ? 'published' : 'draft';
@@ -210,6 +211,7 @@ class PublicationController extends Controller
             'status' => ['nullable', 'string', 'in:published,draft,Tayang,Draf'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240'],
             'remove_image' => ['nullable', 'boolean'],
+            'external_link' => ['nullable', 'url', 'max:500'],
         ]);
 
         $status = in_array($validated['status'] ?? 'published', ['published', 'Tayang']) ? 'published' : 'draft';

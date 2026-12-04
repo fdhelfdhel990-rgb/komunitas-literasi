@@ -67,7 +67,7 @@
                         name="name" 
                         required 
                         value="{{ old('name') }}" 
-                        placeholder="Contoh: Sarah Anindya"
+                        placeholder="Contoh: Terry Davina"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0A2373] focus:ring-1 focus:ring-[#0A2373]"
                     >
                 </div>
@@ -120,7 +120,7 @@
             <!-- Peran & Hak Akses Halaman -->
             <div class="space-y-4 pt-2">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-2">
-                    Peran &amp; Hak Akses Kelola (Create, Update, Delete)
+                    Peran &amp; Hak Akses Kelola 
                 </h2>
 
                 <div id="privileges-container" class="space-y-2">

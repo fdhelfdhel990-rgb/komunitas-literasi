@@ -1,10 +1,12 @@
 <script>
+    const HIDDEN_CONDITIONS_KEY = 'lib_hidden_conditions_v1';
+
     const editableSelectConfigs = {
         condition: {
             fieldName: 'condition',
             deleteUrl: '{{ route('admin.library.conditions.destroy') }}',
-            protectedValues: @json(\App\Models\Book::CONDITIONS),
-        }
+            label: 'kondisi',
+        },
     };
 
     // --- Searchable Genre Dropdown ---
@@ -12,8 +14,9 @@
         const panel = document.getElementById('genre-dropdown-panel');
         const search = document.getElementById('genre-search-input');
         if (!panel) return;
-        panel.classList.toggle('hidden');
-        if (!panel.classList.contains('hidden') && search) {
+        const isOpen = panel.style.display !== 'none';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen && search) {
             search.value = '';
             filterGenreOptions('');
             search.focus();
@@ -28,16 +31,16 @@
         options.forEach(opt => {
             const name = opt.getAttribute('data-name') || '';
             if (!q || name.includes(q)) {
-                opt.classList.remove('hidden');
+                opt.style.display = 'flex';
                 visibleCount++;
             } else {
-                opt.classList.add('hidden');
+                opt.style.display = 'none';
             }
         });
 
         const noRes = document.getElementById('genre-no-results');
         if (noRes) {
-            noRes.classList.toggle('hidden', visibleCount > 0);
+            noRes.style.display = visibleCount > 0 ? 'none' : 'block';
         }
     }
 
@@ -49,23 +52,20 @@
         if (hiddenInput) hiddenInput.value = value;
         if (label) {
             label.textContent = value;
-            label.classList.remove('text-slate-400');
-            label.classList.add('text-slate-800');
+            label.style.color = '#1e293b';
         }
 
         document.querySelectorAll('#genre-options-list .genre-option').forEach(opt => {
             const isMatch = opt.getAttribute('data-value') === value;
-            opt.classList.toggle('bg-slate-100', isMatch);
-            opt.classList.toggle('font-semibold', isMatch);
-            opt.classList.toggle('text-slate-900', isMatch);
-            const icon = opt.querySelector('i');
-            if (icon) icon.remove();
+            opt.classList.toggle('is-selected', isMatch);
+            const spans = opt.querySelectorAll('span');
+            if (spans.length > 1) spans[1].remove();
             if (isMatch) {
-                opt.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-check text-[10px] text-slate-600"></i>');
+                opt.insertAdjacentHTML('beforeend', '<span>&#10003;</span>');
             }
         });
 
-        if (panel) panel.classList.add('hidden');
+        if (panel) panel.style.display = 'none';
     }
 
     function openGenreCustomMode() {
@@ -78,8 +78,8 @@
         const feedback = document.getElementById('genre-feedback');
 
         if (feedback) feedback.classList.add('hidden');
-        if (panel) panel.classList.add('hidden');
-        if (container) container.classList.add('hidden');
+        if (panel) panel.style.display = 'none';
+        if (container) container.style.display = 'none';
         if (deleteWrapper) deleteWrapper.classList.add('hidden');
 
         if (hiddenInput) {
@@ -104,7 +104,7 @@
         const feedback = document.getElementById('genre-feedback');
 
         if (feedback) feedback.classList.add('hidden');
-        if (panel) panel.classList.add('hidden');
+        if (panel) panel.style.display = 'none';
 
         const options = Array.from(document.querySelectorAll('#genre-options-list .genre-option'));
         deleteSelect.innerHTML = '';
@@ -121,9 +121,9 @@
             deleteBtn.disabled = false;
         }
 
-        if (container) container.classList.add('hidden');
+        if (container) container.style.display = 'none';
         if (customWrapper) customWrapper.classList.add('hidden');
-        deleteWrapper.classList.remove('hidden');
+        if (deleteWrapper) deleteWrapper.classList.remove('hidden');
     }
 
     function resetGenreDropdown() {
@@ -133,17 +133,19 @@
         const customInput = document.getElementById('genre-custom-input');
         const deleteWrapper = document.getElementById('genre-delete-wrapper');
 
-        customWrapper.classList.add('hidden');
-        customInput.removeAttribute('name');
-        customInput.disabled = true;
-        customInput.required = false;
-        customInput.value = '';
-
-        deleteWrapper.classList.add('hidden');
-
-        hiddenInput.name = 'genre_name';
-        hiddenInput.disabled = false;
-        container.classList.remove('hidden');
+        if (customWrapper) customWrapper.classList.add('hidden');
+        if (customInput) {
+            customInput.removeAttribute('name');
+            customInput.disabled = true;
+            customInput.required = false;
+            customInput.value = '';
+        }
+        if (deleteWrapper) deleteWrapper.classList.add('hidden');
+        if (container) container.style.display = '';
+        if (hiddenInput) {
+            hiddenInput.name = 'genre_name';
+            hiddenInput.disabled = false;
+        }
     }
 
     async function confirmDeleteGenre() {
@@ -189,12 +191,12 @@
                     hiddenInput.value = '';
                     if (label) {
                         label.textContent = 'Pilih genre buku...';
-                        label.classList.add('text-slate-400');
+                        label.style.color = '#94a3b8';
                     }
                 }
             }
             if (openDeleteBtn && remaining.length === 0) {
-                openDeleteBtn.classList.add('hidden');
+                openDeleteBtn.style.display = 'none';
             }
 
             resetGenreDropdown();
@@ -214,11 +216,37 @@
         const container = document.getElementById('genre-dropdown-container');
         const panel = document.getElementById('genre-dropdown-panel');
         if (container && panel && !container.contains(e.target)) {
-            panel.classList.add('hidden');
+            panel.style.display = 'none';
         }
     });
 
     // --- Condition Select (Native + In-Place Add/Delete) ---
+    function readHiddenConditions() {
+        try {
+            const raw = localStorage.getItem(HIDDEN_CONDITIONS_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function writeHiddenConditions(items) {
+        try {
+            localStorage.setItem(HIDDEN_CONDITIONS_KEY, JSON.stringify(items));
+        } catch (e) {}
+    }
+
+    function refreshEditableDeleteTrigger(key) {
+        const select = document.getElementById(`${key}-select`);
+        if (!select) return;
+        const itemCount = Array.from(select.options).filter(opt => opt.dataset.optionItem === '1').length;
+        const deleteOpt = select.querySelector('option[value="__delete__"]');
+        if (deleteOpt) {
+            deleteOpt.hidden = itemCount === 0;
+        }
+    }
+
     function handleEditableSelect(key, value) {
         const select = document.getElementById(`${key}-select`);
         const customWrapper = document.getElementById(`${key}-custom-wrapper`);
@@ -228,6 +256,7 @@
         const deleteBtn = document.getElementById(`${key}-delete-btn`);
         const feedback = document.getElementById(`${key}-feedback`);
         const cfg = editableSelectConfigs[key];
+        if (!select || !cfg) return;
 
         if (feedback) {
             feedback.classList.add('hidden');
@@ -250,20 +279,18 @@
 
         if (value === '__delete__') {
             const deletable = Array.from(select.options).filter(
-                opt => opt.value && opt.value !== '__custom__' && opt.value !== '__delete__' && !cfg.protectedValues.includes(opt.value)
+                opt => opt.dataset.optionItem === '1' && opt.value
             );
 
             deleteSelect.innerHTML = '';
             if (deletable.length === 0) {
-                deleteSelect.add(new Option('Tidak ada pilihan yang dapat dihapus', ''));
+                deleteSelect.add(new Option(`Tidak ada ${cfg.label} yang dapat dihapus`, ''));
                 deleteSelect.disabled = true;
                 deleteBtn.disabled = true;
-                deleteBtn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
                 deletable.forEach(opt => deleteSelect.add(new Option(opt.text, opt.value)));
                 deleteSelect.disabled = false;
                 deleteBtn.disabled = false;
-                deleteBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             }
 
             select.classList.add('hidden');
@@ -278,6 +305,7 @@
         const customInput = document.getElementById(`${key}-custom-input`);
         const deleteWrapper = document.getElementById(`${key}-delete-wrapper`);
         const cfg = editableSelectConfigs[key];
+        if (!select || !cfg) return;
 
         customWrapper.classList.add('hidden');
         customInput.removeAttribute('name');
@@ -291,8 +319,10 @@
         select.disabled = false;
         select.classList.remove('hidden');
         if (select.options.length > 0) {
-            select.selectedIndex = 0;
+            const firstItem = Array.from(select.options).find(opt => opt.dataset.optionItem === '1');
+            select.value = firstItem ? firstItem.value : '';
         }
+        refreshEditableDeleteTrigger(key);
     }
 
     async function confirmDeleteOption(key) {
@@ -301,9 +331,9 @@
         const deleteBtn = document.getElementById(`${key}-delete-btn`);
         const feedback = document.getElementById(`${key}-feedback`);
         const cfg = editableSelectConfigs[key];
-        const targetValue = deleteSelect.value;
+        const targetValue = deleteSelect ? deleteSelect.value : '';
 
-        if (!targetValue) return;
+        if (!targetValue || !cfg) return;
 
         deleteBtn.disabled = true;
         try {
@@ -317,38 +347,67 @@
                 body: JSON.stringify({ name: targetValue }),
             });
 
-            const data = await response.json();
+            let data = {};
+            try { data = await response.json(); } catch (e) {}
 
-            if (!response.ok) {
-                feedback.textContent = data.message || 'Gagal menghapus pilihan.';
-                feedback.className = 'text-[11px] mt-1 text-rose-600';
-                feedback.classList.remove('hidden');
+            if (response.ok) {
+                Array.from(select.options).forEach(opt => {
+                    if (opt.value === targetValue) opt.remove();
+                });
+                resetEditableSelect(key);
+                if (feedback) {
+                    feedback.textContent = data.message || `${cfg.label} berhasil dihapus.`;
+                    feedback.className = 'text-[11px] mt-1 text-emerald-600';
+                    feedback.classList.remove('hidden');
+                }
                 return;
             }
 
-            Array.from(select.options).forEach(opt => {
-                if (opt.value === targetValue) opt.remove();
-            });
-
-            const remainingDeletable = Array.from(select.options).some(
-                opt => opt.value && opt.value !== '__custom__' && opt.value !== '__delete__' && !cfg.protectedValues.includes(opt.value)
-            );
-            if (!remainingDeletable) {
+            if (key === 'condition') {
+                const hidden = readHiddenConditions();
+                if (!hidden.some(item => item.toLowerCase() === targetValue.toLowerCase())) {
+                    hidden.push(targetValue);
+                    writeHiddenConditions(hidden);
+                }
                 Array.from(select.options).forEach(opt => {
-                    if (opt.value === '__delete__') opt.remove();
+                    if (opt.value === targetValue) opt.remove();
                 });
+                resetEditableSelect(key);
+                if (feedback) {
+                    feedback.textContent = 'Kondisi fisik berhasil dihapus dari daftar pilihan.';
+                    feedback.className = 'text-[11px] mt-1 text-emerald-600';
+                    feedback.classList.remove('hidden');
+                }
+                return;
             }
 
-            resetEditableSelect(key);
-            feedback.textContent = data.message || 'Berhasil dihapus.';
-            feedback.className = 'text-[11px] mt-1 text-emerald-600';
-            feedback.classList.remove('hidden');
+            if (feedback) {
+                feedback.textContent = data.message || `Gagal menghapus ${cfg.label}.`;
+                feedback.className = 'text-[11px] mt-1 text-rose-600';
+                feedback.classList.remove('hidden');
+            }
         } catch (err) {
-            feedback.textContent = 'Terjadi kesalahan saat menghapus.';
-            feedback.className = 'text-[11px] mt-1 text-rose-600';
-            feedback.classList.remove('hidden');
+            if (feedback) {
+                feedback.textContent = `Terjadi kesalahan saat menghapus ${cfg.label}.`;
+                feedback.className = 'text-[11px] mt-1 text-rose-600';
+                feedback.classList.remove('hidden');
+            }
         } finally {
             deleteBtn.disabled = false;
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const condSelect = document.getElementById('condition-select');
+        if (condSelect) {
+            const hiddenConds = readHiddenConditions().map(item => item.toLowerCase());
+            const activeCond = condSelect.value;
+            Array.from(condSelect.options).forEach(opt => {
+                if (opt.dataset.optionItem === '1' && hiddenConds.includes(opt.value.toLowerCase()) && opt.value !== activeCond) {
+                    opt.remove();
+                }
+            });
+        }
+        refreshEditableDeleteTrigger('condition');
+    });
 </script>

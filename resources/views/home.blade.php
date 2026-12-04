@@ -103,9 +103,12 @@
                 <a class="content-card publication-card" href="{{ route('publications.show', $pubSlug) }}" aria-label="Baca berita: {{ $pubTitle }}">
                     <img src="{{ \Illuminate\Support\Str::startsWith($pubImage, ['http://', 'https://']) ? $pubImage : ($pubImage ? asset('assets/images/publications/'.$pubImage) : 'https://placehold.co/600x400?text=No+Image') }}" alt="{{ $pubTitle }}" loading="lazy" decoding="async">
                     <div class="card-body">
-                        <span class="card-date">{{ \Carbon\Carbon::parse(data_get($pub, 'published_at'))->translatedFormat('l, d F Y') }}</span>
-                        <h3>{{ $pubTitle }}</h3>
-                        <p>{{ data_get($pub, 'excerpt') }}</p>
+                        @if (!empty($pub->category))
+                            <div><span class="publication-category">{{ $pub->category }}</span></div>
+                        @endif
+                        <span class="card-date" style="display: block;">{{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('l, d F Y') }}</span>
+                        <h3>{{ $pub->title }}</h3>
+                        <p>{{ $pub->excerpt }}</p>
                     </div>
                 </a>
             @empty

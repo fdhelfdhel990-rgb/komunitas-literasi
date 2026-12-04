@@ -219,7 +219,7 @@ class BookController extends Controller
     {
         $book = Book::with(['author', 'publisher', 'genre'])->findOrFail($id);
 
-        return redirect()->route('library.index', ['book' => $book->title]);
+        return redirect()->route('library.index', ['book' => $book->slug]);
     }
 
     /**
