@@ -12,6 +12,7 @@ use App\Models\Publisher;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class BookController extends Controller
@@ -184,6 +185,8 @@ class BookController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Digital Library (API)', 'CREATE', $validated['title']);
 
+        clearBookCache();
+
         return $this->successResponse((new BookResource($book))->resolve(), 'Buku "' . $book->title . '" berhasil ditambahkan.', 201);
     }
 
@@ -253,6 +256,8 @@ class BookController extends Controller
         $book->load(['author', 'publisher', 'genre']);
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Digital Library (API)', 'UPDATE', $validated['title']);
+        
+        clearBookCache();
 
         return $this->successResponse((new BookResource($book))->resolve(), 'Data buku berhasil diperbarui.');
     }
@@ -276,6 +281,8 @@ class BookController extends Controller
         $book->delete();
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Digital Library (API)', 'DELETE', $title);
+        
+        clearBookCache();
 
         return $this->successResponse(null, 'Buku "' . $title . '" berhasil dihapus.');
     }
@@ -291,5 +298,12 @@ class BookController extends Controller
         }
 
         return $slug;
+    }
+
+    private function clearBookCache(): void
+    {
+        Cache::forget('books.genres');
+        Cache::forget('books.publishers');
+        Cache::forget('web.home.latest_books');
     }
 }

@@ -54,11 +54,11 @@ class BookController extends Controller
         }
 
         $genres = Cache::remember('books.genres', 3600, function () {
-            return Genre::orderBy('name')->pluck('name');
+            return Genre::orderBy('name')->pluck('name')->toArray();
         });
 
         $publishers = Cache::remember('books.publishers', 3600, function () {
-            return Publisher::orderBy('name')->pluck('name');
+            return Publisher::orderBy('name')->pluck('name')->toArray();
         });
 
         return view('library.index', compact(
@@ -434,6 +434,6 @@ class BookController extends Controller
     {
         Cache::forget('books.genres');
         Cache::forget('books.publishers');
-        Cache::forget('home.latest_books');
+        Cache::forget('web.home.latest_books');
     }
 }

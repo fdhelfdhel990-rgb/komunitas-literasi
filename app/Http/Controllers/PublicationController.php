@@ -7,6 +7,7 @@ use App\Models\Publication;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class PublicationController extends Controller
@@ -186,6 +187,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'CREATE', $validated['title']);
 
+        Cache::forget('web.home.latest_publications');
+
         return redirect()->route('admin.publications.index')
             ->with('success', 'Publikasi "'.$validated['title'].'" berhasil diterbitkan!');
     }
@@ -248,6 +251,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'UPDATE', $validated['title']);
 
+        Cache::forget('web.home.latest_publications');
+
         return redirect()->route('admin.publications.index')
             ->with('success', 'Perubahan publikasi "'.$publication->title.'" berhasil disimpan!');
     }
@@ -270,6 +275,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Publikasi', 'DELETE', $title);
 
+        Cache::forget('web.home.latest_publications');
+        
         return redirect()->route('admin.publications.index')
             ->with('success', 'Publikasi "'.$title.'" berhasil dihapus!');
     }

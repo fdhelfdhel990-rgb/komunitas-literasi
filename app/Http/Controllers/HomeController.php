@@ -12,34 +12,36 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $latestPublications = collect();
-        $latestBooks = collect();
+        $latestPublications = [];
+        $latestBooks = [];
 
         try {
             if (Schema::hasTable('publications')) {
-                $latestPublications = Cache::remember('home.latest_publications', 600, function () {
+                $latestPublications = Cache::remember('web.home.latest_publications', 600, function () {
                     return Publication::where('status', 'published')
                         ->latest('published_at')
                         ->take(3)
-                        ->get();
+                        ->get()
+                        ->toArray();
                 });
             }
         } catch (Throwable) {
-            $latestPublications = collect();
+            $latestPublications = [];
         }
 
         try {
             if (Schema::hasTable('books')) {
-                $latestBooks = Cache::remember('home.latest_books', 600, function () {
+                $latestBooks = Cache::remember('web.home.latest_books', 600, function () {
                     return Book::with(['author', 'genre'])
                         ->where('is_published', true)
                         ->latest()
                         ->take(4)
-                        ->get();
+                        ->get()
+                        ->toArray();
                 });
             }
         } catch (Throwable) {
-            $latestBooks = collect();
+            $latestBooks = [];
         }
 
         $mediaPartners = MediaPartnerController::getPartners();

@@ -9,6 +9,7 @@ use App\Models\Publication;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class PublicationController extends Controller
@@ -192,6 +193,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'CREATE', $validated['title']);
 
+        Cache::forget('web.home.latest_publications');
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Publikasi "' . $publication->title . '" berhasil diterbitkan!', 201);
     }
 
@@ -261,6 +264,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'UPDATE', $validated['title']);
 
+        Cache::forget('web.home.latest_publications');
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Perubahan publikasi berhasil disimpan!');
     }
 
@@ -284,6 +289,8 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'DELETE', $title);
 
+        Cache::forget('web.home.latest_publications');
+        
         return $this->successResponse(null, 'Publikasi "' . $title . '" berhasil dihapus!');
     }
 }
