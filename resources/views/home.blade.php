@@ -99,16 +99,17 @@
                     $pubImage = data_get($pub, 'featured_image_path');
                     $pubSlug = data_get($pub, 'slug');
                     $pubTitle = data_get($pub, 'title');
+                    $pubCategory = data_get($pub, 'category');
                 @endphp
                 <a class="content-card publication-card" href="{{ route('publications.show', $pubSlug) }}" aria-label="Baca berita: {{ $pubTitle }}">
                     <img src="{{ \Illuminate\Support\Str::startsWith($pubImage, ['http://', 'https://']) ? $pubImage : ($pubImage ? asset('assets/images/publications/'.$pubImage) : 'https://placehold.co/600x400?text=No+Image') }}" alt="{{ $pubTitle }}" loading="lazy" decoding="async">
                     <div class="card-body">
-                        @if (!empty($pub->category))
-                            <div><span class="publication-category">{{ $pub->category }}</span></div>
+                        @if (!empty($pubCategory))
+                            <div><span class="publication-category">{{ $pubCategory }}</span></div>
                         @endif
-                        <span class="card-date" style="display: block;">{{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('l, d F Y') }}</span>
-                        <h3>{{ $pub->title }}</h3>
-                        <p>{{ $pub->excerpt }}</p>
+                        <span class="card-date" style="display: block;">{{ \Carbon\Carbon::parse(data_get($pub, 'published_at'))->translatedFormat('l, d F Y') }}</span>
+                        <h3>{{ $pubTitle }}</h3>
+                        <p>{{ data_get($pub, 'excerpt') }}</p>
                     </div>
                 </a>
             @empty
@@ -123,7 +124,7 @@
     <div class="container">
         <h2>Koleksi Buku Terkini</h2>
         <p class="section-subtitle">Pilihan buku terbaru yang baru ditambahkan oleh komunitas.</p>
-                <div class="card-grid four">
+        <div class="card-grid four">
             @forelse ($latestBooks ?? [] as $book)
                 @php
                     $bookCover = data_get($book, 'cover_path');

@@ -11,6 +11,7 @@ use App\Models\Publication;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -82,6 +83,8 @@ class MediaPartnerController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'CREATE', $validated['name']);
 
+        Cache::forget('media_partners.all');
+
         return $this->successResponse($this->formatPartner($partner), 'Logo media partner berhasil ditambahkan!', 201);
     }
 
@@ -122,6 +125,8 @@ class MediaPartnerController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'UPDATE', $validated['name']);
 
+        Cache::forget('media_partners.all');
+
         return $this->successResponse($this->formatPartner($partner), 'Media partner berhasil diperbarui!');
     }
 
@@ -146,6 +151,8 @@ class MediaPartnerController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Media Partner (API)', 'DELETE', $name);
 
+        Cache::forget('media_partners.all');
+        
         return $this->successResponse(null, 'Logo media partner berhasil dihapus!');
     }
 

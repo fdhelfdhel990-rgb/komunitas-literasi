@@ -193,7 +193,7 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'CREATE', $validated['title']);
 
-        Cache::forget('web.home.latest_publications');
+        clearPublicationCache();
 
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Publikasi "' . $publication->title . '" berhasil diterbitkan!', 201);
     }
@@ -264,7 +264,7 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'UPDATE', $validated['title']);
 
-        Cache::forget('web.home.latest_publications');
+        clearPublicationCache();
 
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Perubahan publikasi berhasil disimpan!');
     }
@@ -289,8 +289,16 @@ class PublicationController extends Controller
 
         LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'DELETE', $title);
 
-        Cache::forget('web.home.latest_publications');
+        clearPublicationCache();
         
         return $this->successResponse(null, 'Publikasi "' . $title . '" berhasil dihapus!');
+    }
+
+    private function clearPublicationCache(): void
+    {
+        Cache::forget('web.home.latest_publications');
+        Cache::forget('publications.categories');
+        Cache::forget('media_partners.articles');
+        Cache::forget('publications.all.published');
     }
 }
