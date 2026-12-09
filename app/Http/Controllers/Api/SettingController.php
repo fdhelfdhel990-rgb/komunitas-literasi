@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\JoinUsController as WebJoinUsController;
-use App\Models\Event;
+use App\Http\Controllers\SettingController as WebSettingController;
+use App\Jobs\LogAdminActivityJob;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class SettingController extends Controller
 {
@@ -22,7 +22,8 @@ class SettingController extends Controller
     public function index(): JsonResponse
     {
         return $this->successResponse(
-            WebSettingController::getSettings(), 'Pengaturan komunitas berhasil diambil.'
+            WebSettingController::getSettings(),
+            'Pengaturan komunitas berhasil diambil.'
         );
     }
 
@@ -80,6 +81,10 @@ class SettingController extends Controller
         $path = WebSettingController::getStoragePath();
         File::ensureDirectoryExists(dirname($path));
         File::put($path, json_encode($settings, JSON_PRETTY_PRINT));
+
+        Cache::forget('site.settings');
+
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Identitas & Pengaturan (API)', 'UPDATE', 'Pengaturan Situs');
 
         return $this->successResponse($settings, 'Pengaturan statistik beranda dan kontak berhasil diperbarui!');
     }

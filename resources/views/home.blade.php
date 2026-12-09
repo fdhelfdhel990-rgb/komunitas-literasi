@@ -95,15 +95,21 @@
         <p class="section-subtitle">Dokumentasi perjalanan, artikel edukatif, dan liputan berita komunitas.</p>
         <div class="card-grid three">
             @forelse ($latestPublications ?? [] as $pub)
-                <a class="content-card publication-card" href="{{ route('publications.show', $pub->slug) }}" aria-label="Baca berita: {{ $pub->title }}">
-                    <img src="{{ \Illuminate\Support\Str::startsWith($pub->featured_image_path, ['http://', 'https://']) ? $pub->featured_image_path : ($pub->featured_image_path ? asset('assets/images/publications/'.$pub->featured_image_path) : 'https://placehold.co/600x400?text=No+Image') }}" alt="{{ $pub->title }}" loading="lazy" decoding="async">
+                @php
+                    $pubImage = data_get($pub, 'featured_image_path');
+                    $pubSlug = data_get($pub, 'slug');
+                    $pubTitle = data_get($pub, 'title');
+                    $pubCategory = data_get($pub, 'category');
+                @endphp
+                <a class="content-card publication-card" href="{{ route('publications.show', $pubSlug) }}" aria-label="Baca berita: {{ $pubTitle }}">
+                    <img src="{{ \Illuminate\Support\Str::startsWith($pubImage, ['http://', 'https://']) ? $pubImage : ($pubImage ? asset('assets/images/publications/'.$pubImage) : 'https://placehold.co/600x400?text=No+Image') }}" alt="{{ $pubTitle }}" loading="lazy" decoding="async">
                     <div class="card-body">
-                        @if (!empty($pub->category))
-                            <div><span class="publication-category">{{ $pub->category }}</span></div>
+                        @if (!empty($pubCategory))
+                            <div><span class="publication-category">{{ $pubCategory }}</span></div>
                         @endif
-                        <span class="card-date" style="display: block;">{{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('l, d F Y') }}</span>
-                        <h3>{{ $pub->title }}</h3>
-                        <p>{{ $pub->excerpt }}</p>
+                        <span class="card-date" style="display: block;">{{ \Carbon\Carbon::parse(data_get($pub, 'published_at'))->translatedFormat('l, d F Y') }}</span>
+                        <h3>{{ $pubTitle }}</h3>
+                        <p>{{ data_get($pub, 'excerpt') }}</p>
                     </div>
                 </a>
             @empty
@@ -120,15 +126,20 @@
         <p class="section-subtitle">Pilihan buku terbaru yang baru ditambahkan oleh komunitas.</p>
         <div class="card-grid four">
             @forelse ($latestBooks ?? [] as $book)
+                @php
+                    $bookCover = data_get($book, 'cover_path');
+                    $bookTitle = data_get($book, 'title');
+                    $bookAuthor = data_get($book, 'author.name');
+                @endphp
                 <article class="book-card">
                     <div class="book-cover-wrap">
-                        <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : ($book->cover_path ? asset('assets/images/books/'.$book->cover_path) : 'https://placehold.co/400x600?text=No+Cover') }}" alt="Sampul buku {{ $book->title }}" loading="lazy" decoding="async">
+                        <img src="{{ \Illuminate\Support\Str::startsWith($bookCover, ['http://', 'https://']) ? $bookCover : ($bookCover ? asset('assets/images/books/'.$bookCover) : 'https://placehold.co/400x600?text=No+Cover') }}" alt="Sampul buku {{ $bookTitle }}" loading="lazy" decoding="async">
                     </div>
                     <div class="book-body">
-                        <span class="book-title" title="{{ $book->title }}">{{ $book->title }}</span>
-                        <strong class="book-author" title="{{ $book->author->name }}">{{ $book->author->name }}</strong>
-                        <small class="book-genre">{{ $book->genre->name }}</small>
-                        <a class="book-detail-link" href="{{ route('library.index', ['book' => $book->slug]) }}">
+                        <span class="book-title" title="{{ $bookTitle }}">{{ $bookTitle }}</span>
+                        <strong class="book-author" title="{{ $bookAuthor }}">{{ $bookAuthor }}</strong>
+                        <small class="book-genre">{{ data_get($book, 'genre.name') }}</small>
+                        <a class="book-detail-link" href="{{ route('library.index', ['book' => data_get($book, 'slug')]) }}">
                             <span>Lihat Detail</span>
                             <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
                         </a>

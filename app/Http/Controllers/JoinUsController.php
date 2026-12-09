@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -17,65 +19,68 @@ class JoinUsController extends Controller
 
     public function getSettings(): array
     {
-        $path = $this->getStoragePath();
-        $defaults = [
-            'volunteer' => [
-                'title'       => 'Ikut Volunteer (Relawan Komunitas)',
-                'form_link'   => 'https://docs.google.com/forms/d/e/1FAIpQLSc-volunteer-sample/viewform',
-                'status'      => 'Buka',
-                'description' => 'Bergabung sebagai pendamping membaca dan penggerak kegiatan komunitas.',
-            ],
-            'collaboration' => [
-                'title'            => 'Ajukan Kerja Sama Kolaborasi',
-                'form_link'        => 'https://docs.google.com/forms/d/e/1FAIpQLSc-kolaborasi-sample/viewform',
-                'contact_email'    => 'kerjasama@literasitamsel.org',
-                'contact_whatsapp' => '+62 812-3456-7890',
-                'status'           => 'Buka',
-                'description'      => 'Buka peluang kemitraan program, publikasi, atau dukungan operasional.',
-            ],
-        ];
-
-        $settings = $defaults;
-        if (File::exists($path)) {
-            $saved = json_decode(File::get($path), true);
-            if (is_array($saved)) {
-                unset($saved['events']);
-                $settings = array_replace_recursive($defaults, $saved);
-            }
-        }
-
-        // Ambil daftar event langsung dari tabel database `events`
-        $settings['events'] = Event::latest()->get()->map(function (Event $event) {
-            return [
-                'id'           => $event->id,
-                'title'        => $event->name,
-                'category'     => 'Volunteer Event',
-                'badge_top'    => $event->badge_top,
-                'badge_bottom' => $event->badge_bottom,
-                'area'         => $event->location,
-                'schedule'     => $event->schedule ? $event->schedule->translatedFormat('d F Y') : 'Akan diumumkan',
-                'deadline'     => $event->registration_deadline ? $event->registration_deadline->translatedFormat('d F Y') : 'Belum ditentukan',
-                'quota'        => $event->volunteer_quota !== null ? $event->volunteer_quota . ' Relawan' : '-',
-                'status'       => $event->registration_status,
-                'form_link'    => $event->form_url,
-                'description'  => $event->description,
-                'poster_image' => $event->poster_path,
-                'juknis_file'  => $event->document_path,
-                'slug'         => $event->slug,
+        return Cache::remember('join_us.settings', 1800, function () {
+            $path = $this->getStoragePath();
+            $defaults = [
+                'volunteer' => [
+                    'title'       => 'Ikut Volunteer (Relawan Komunitas)',
+                    'form_link'   => 'https://docs.google.com/forms/d/e/1FAIpQLSc-volunteer-sample/viewform',
+                    'status'      => 'Buka',
+                    'description' => 'Bergabung sebagai pendamping membaca dan penggerak kegiatan komunitas.',
+                ],
+                'collaboration' => [
+                    'title'            => 'Ajukan Kerja Sama Kolaborasi',
+                    'form_link'        => 'https://docs.google.com/forms/d/e/1FAIpQLSc-kolaborasi-sample/viewform',
+                    'contact_email'    => 'kerjasama@literasitamsel.org',
+                    'contact_whatsapp' => '+62 812-3456-7890',
+                    'status'           => 'Buka',
+                    'description'      => 'Buka peluang kemitraan program, publikasi, atau dukungan operasional.',
+                ],
             ];
-        })->toArray();
 
-        return $settings;
+            $settings = $defaults;
+            if (File::exists($path)) {
+                $saved = json_decode(File::get($path), true);
+                if (is_array($saved)) {
+                    unset($saved['events']);
+                    $settings = array_replace_recursive($defaults, $saved);
+                }
+            }
+
+            $settings['events'] = Event::latest()->get()->map(function (Event $event) {
+                return [
+                    'id'           => $event->id,
+                    'title'        => $event->name,
+                    'category'     => 'Volunteer Event',
+                    'badge_top'    => $event->badge_top,
+                    'badge_bottom' => $event->badge_bottom,
+                    'area'         => $event->location,
+                    'schedule'     => $event->schedule ? $event->schedule->translatedFormat('d F Y') : 'Akan diumumkan',
+                    'deadline'     => $event->registration_deadline ? $event->registration_deadline->translatedFormat('d F Y') : 'Belum ditentukan',
+                    'quota'        => $event->volunteer_quota !== null ? $event->volunteer_quota . ' Relawan' : '-',
+                    'status'       => $event->registration_status,
+                    'form_link'    => $event->form_url,
+                    'description'  => $event->description,
+                    'poster_image' => $event->poster_path,
+                    'juknis_file'  => $event->document_path,
+                    'slug'         => $event->slug,
+                ];
+            })->toArray();
+
+            return $settings;
+        });
     }
 
     protected function saveSettings(array $settings): void
     {
-        unset($settings['events']); // Pastikan events tidak ikut tersimpan ke JSON
+        unset($settings['events']);
 
         $dir = dirname($this->getStoragePath());
         File::ensureDirectoryExists($dir);
 
         File::put($this->getStoragePath(), json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        Cache::forget('join_us.settings');
     }
 
     public function indexPublic()
@@ -163,6 +168,8 @@ class JoinUsController extends Controller
             $settings['volunteer'] = array_merge($settings['volunteer'], $validated);
             $this->saveSettings($settings);
 
+            LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Join Us', 'UPDATE', 'Pengaturan Volunteer');
+
             return redirect()->route('admin.join-us.index', ['edit' => 'volunteer'])
                 ->with('success', 'Pengaturan tautan formulir "Ikut Volunteer" berhasil diperbarui!');
         } elseif ($section === 'collaboration') {
@@ -177,6 +184,8 @@ class JoinUsController extends Controller
 
             $settings['collaboration'] = array_merge($settings['collaboration'], $validated);
             $this->saveSettings($settings);
+
+            LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Join Us', 'UPDATE', 'Pengaturan Kolaborasi');
 
             return redirect()->route('admin.join-us.index', ['edit' => 'collaboration'])
                 ->with('success', 'Pengaturan tautan formulir "Ajukan Kerja Sama Kolaborasi" berhasil diperbarui!');
@@ -234,6 +243,10 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
             'created_by'            => Auth::id(),
         ]);
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'CREATE', $validated['title']);
+
+        Cache::forget('join_us.settings');
 
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event sukarelawan "' . $validated['title'] . '" berhasil ditambahkan!');
@@ -310,6 +323,10 @@ class JoinUsController extends Controller
             'description'           => $validated['description'] ?? null,
         ]);
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'UPDATE', $validated['title']);
+
+        Cache::forget('join_us.settings');
+
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event "' . $validated['title'] . '" berhasil diperbarui!');
     }
@@ -319,6 +336,7 @@ class JoinUsController extends Controller
         $this->checkPrivilege();
 
         $event = Event::findOrFail($id);
+        $eventName = $event->name;
 
         if ($event->poster_path && File::exists(public_path('assets/images/events/' . $event->poster_path))) {
             File::delete(public_path('assets/images/events/' . $event->poster_path));
@@ -330,6 +348,10 @@ class JoinUsController extends Controller
 
         $event->delete();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Event Join Us', 'DELETE', $eventName);
+
+        Cache::forget('join_us.settings');
+        
         return redirect()->route('admin.join-us.index', ['edit' => 'event'])
             ->with('success', 'Event sukarelawan berhasil dihapus!');
     }

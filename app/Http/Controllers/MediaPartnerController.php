@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\MediaPartner;
 use App\Models\Publication;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -21,18 +23,21 @@ class MediaPartnerController extends Controller
                 return [];
             }
 
-            return MediaPartner::latest()
-                ->get()
-                ->map(fn ($partner) => [
-                    'id'   => $partner->id,
-                    'name' => $partner->name,
-                    'logo' => $partner->image_path,
-                ])
-                ->toArray();
+            return Cache::remember('media_partners.all', 3600, function () {
+                return MediaPartner::latest()
+                    ->get()
+                    ->map(fn ($partner) => [
+                        'id'   => $partner->id,
+                        'name' => $partner->name,
+                        'logo' => $partner->image_path,
+                    ])
+                    ->toArray();
+            });
         } catch (Throwable) {
             return [];
         }
     }
+
 
     /**
      * Get partner profiles for public partnership page.
@@ -94,19 +99,34 @@ class MediaPartnerController extends Controller
             ]
         );
 
-        $partnershipArticles = Publication::where('status', 'published')
-            ->where(function ($q) {
-                $q->where('category', 'Partnership')
-                    ->orWhere('category', 'partnership')
-                    ->orWhere('category', 'Kemitraan')
-                    ->orWhere('category', 'kemitraan');
-            })
-            ->latest('published_at')
-            ->paginate(3, ['*'], 'article_page')
-            ->withQueryString();
+        $allPartnershipArticles = Cache::remember('media_partners.articles', 1800, function () {
+            return Publication::where('status', 'published')
+                ->whereIn('category', ['Partnership', 'partnership', 'Kemitraan', 'kemitraan'])
+                ->latest('published_at')
+                ->get()
+                ->toArray();
+        });
+
+        $articlePerPage = 3;
+        $articlePage = max(1, (int) $request->input('article_page', 1));
+        $articleOffset = ($articlePage - 1) * $articlePerPage;
+        $currentArticles = array_slice($allPartnershipArticles, $articleOffset, $articlePerPage);
+
+        $partnershipArticles = new LengthAwarePaginator(
+            $currentArticles,
+            count($allPartnershipArticles),
+            $articlePerPage,
+            $articlePage,
+            [
+                'path' => $request->url(),
+                'pageName' => 'article_page',
+                'query' => $request->query(),
+            ]
+        );
 
         return view('partnership', compact('partners', 'partnershipArticles'));
     }
+
 
     /**
      * Check if user has permission to manage Media Partners.
@@ -168,6 +188,10 @@ class MediaPartnerController extends Controller
             'created_by' => Auth::id(),
         ]);
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'CREATE', $validated['name']);
+
+        Cache::forget('media_partners.all');
+
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Logo media partner "' . $validated['name'] . '" berhasil ditambahkan!');
     }
@@ -202,6 +226,10 @@ class MediaPartnerController extends Controller
 
         $partner->save();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'UPDATE', $validated['name']);
+
+        Cache::forget('media_partners.all');
+
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Media partner berhasil diperbarui!');
     }
@@ -211,6 +239,7 @@ class MediaPartnerController extends Controller
         $this->checkPrivilege();
 
         $partner = MediaPartner::findOrFail($id);
+        $name = $partner->name;
         $filePath = public_path('assets/images/partners/' . $partner->image_path);
 
         if ($partner->image_path && File::exists($filePath)) {
@@ -219,6 +248,10 @@ class MediaPartnerController extends Controller
 
         $partner->delete();
 
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Media Partner', 'DELETE', $name);
+
+        Cache::forget('media_partners.all');
+        
         return redirect()->route('admin.media-partners.index')
             ->with('success', 'Logo media partner berhasil dihapus!');
     }

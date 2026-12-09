@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Models\Publisher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class BookController extends Controller
@@ -51,8 +53,13 @@ class BookController extends Controller
                 ->first();
         }
 
-        $genres = Genre::orderBy('name')->pluck('name');
-        $publishers = Publisher::orderBy('name')->pluck('name');
+        $genres = Cache::remember('books.genres', 3600, function () {
+            return Genre::orderBy('name')->pluck('name')->toArray();
+        });
+
+        $publishers = Cache::remember('books.publishers', 3600, function () {
+            return Publisher::orderBy('name')->pluck('name')->toArray();
+        });
 
         return view('library.index', compact(
             'paginatedBooks',
@@ -198,6 +205,10 @@ class BookController extends Controller
             'created_by' => Auth::id(),
         ]);
 
+        $this->clearBookCache();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'CREATE', $validated['title']);
+
         return redirect()->route('admin.library.index')->with('success', 'Buku "'.$validated['title'].'" berhasil ditambahkan.');
     }
 
@@ -315,6 +326,10 @@ class BookController extends Controller
             'cover_path' => $coverPath,
         ]);
 
+        $this->clearBookCache();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'UPDATE', $validated['title']);
+
         return redirect()->route('admin.library.index')->with('success', 'Data buku berhasil diperbarui.');
     }
 
@@ -331,6 +346,10 @@ class BookController extends Controller
 
         $title = $book->title;
         $book->delete();
+
+        $this->clearBookCache();
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Digital Library', 'DELETE', $title);
 
         return redirect()->route('admin.library.index')->with('success', 'Buku "'.$title.'" berhasil dihapus dari katalog!');
     }
@@ -409,5 +428,12 @@ class BookController extends Controller
         }
 
         return $slug;
+    }
+
+    private function clearBookCache(): void
+    {
+        Cache::forget('books.genres');
+        Cache::forget('books.publishers');
+        Cache::forget('web.home.latest_books');
     }
 }

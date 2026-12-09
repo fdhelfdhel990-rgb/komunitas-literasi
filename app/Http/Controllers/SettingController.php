@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\LogAdminActivityJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
@@ -29,48 +31,50 @@ class SettingController extends Controller
     }
 
     /**
-     * Default settings values.
+     * Default settings values (cached).
      */
     public static function getSettings(): array
     {
-        $path = self::getStoragePath();
-        $defaults = [
-            'stats' => [
-                'impact_kids' => '≥ 400 Anak',
-                'impact_number' => 400,
-                'book_collection' => '± 500 Buku',
-                'book_number' => 500,
-                'active_volunteers' => '20 Remaja',
-                'volunteers_number' => 20,
-                'village_libraries' => '2 Lokasi Binaan',
-                'libraries_number' => 2,
-            ],
-            'contact' => [
-                'address' => 'Tambun Selatan, Kabupaten Bekasi, Jawa Barat',
-                'whatsapp' => '+62 812-3456-7890',
-                'email' => 'kontak@literasitamsel.org',
-                'instagram' => 'https://instagram.com/literasitamsel',
-                'instagram_show' => true,
-                'youtube' => 'https://youtube.com/@literasitamsel',
-                'youtube_show' => true,
-                'facebook' => 'https://facebook.com/literasitamsel',
-                'facebook_show' => true,
-                'tiktok' => 'https://tiktok.com/@literasitamsel',
-                'tiktok_show' => true,
-            ],
-        ];
+        return Cache::remember('site.settings', 3600, function () {
+            $path = self::getStoragePath();
+            $defaults = [
+                'stats' => [
+                    'impact_kids' => '≥ 400 Anak',
+                    'impact_number' => 400,
+                    'book_collection' => '± 500 Buku',
+                    'book_number' => 500,
+                    'active_volunteers' => '20 Remaja',
+                    'volunteers_number' => 20,
+                    'village_libraries' => '2 Lokasi Binaan',
+                    'libraries_number' => 2,
+                ],
+                'contact' => [
+                    'address' => 'Tambun Selatan, Kabupaten Bekasi, Jawa Barat',
+                    'whatsapp' => '+62 812-3456-7890',
+                    'email' => 'kontak@literasitamsel.org',
+                    'instagram' => 'https://instagram.com/literasitamsel',
+                    'instagram_show' => true,
+                    'youtube' => 'https://youtube.com/@literasitamsel',
+                    'youtube_show' => true,
+                    'facebook' => 'https://facebook.com/literasitamsel',
+                    'facebook_show' => true,
+                    'tiktok' => 'https://tiktok.com/@literasitamsel',
+                    'tiktok_show' => true,
+                ],
+            ];
 
-        if (! File::exists($path)) {
-            return $defaults;
-        }
+            if (! File::exists($path)) {
+                return $defaults;
+            }
 
-        try {
-            $json = json_decode(File::get($path), true);
+            try {
+                $json = json_decode(File::get($path), true);
 
-            return is_array($json) ? array_replace_recursive($defaults, $json) : $defaults;
-        } catch (\Throwable) {
-            return $defaults;
-        }
+                return is_array($json) ? array_replace_recursive($defaults, $json) : $defaults;
+            } catch (\Throwable) {
+                return $defaults;
+            }
+        });
     }
 
     /**
@@ -141,6 +145,10 @@ class SettingController extends Controller
         }
 
         File::put(self::getStoragePath(), json_encode($settings, JSON_PRETTY_PRINT));
+
+        Cache::forget('site.settings');
+
+        LogAdminActivityJob::dispatch(Auth::user()->name ?? 'Admin', 'Identitas & Pengaturan', 'UPDATE', 'Pengaturan Situs');
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'Pengaturan statistik beranda dan informasi kontak berhasil diperbarui!');

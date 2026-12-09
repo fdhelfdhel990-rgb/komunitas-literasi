@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\LogAdminActivityJob;
 use App\Http\Resources\PublicationResource;
 use App\Models\Publication;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class PublicationController extends Controller
@@ -189,6 +191,10 @@ class PublicationController extends Controller
         $publication->load('user');
         $request->merge(['with_content' => true]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'CREATE', $validated['title']);
+
+        clearPublicationCache();
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Publikasi "' . $publication->title . '" berhasil diterbitkan!', 201);
     }
 
@@ -256,6 +262,10 @@ class PublicationController extends Controller
         $publication->load('user');
         $request->merge(['with_content' => true]);
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'UPDATE', $validated['title']);
+
+        clearPublicationCache();
+
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Perubahan publikasi berhasil disimpan!');
     }
 
@@ -277,6 +287,18 @@ class PublicationController extends Controller
 
         $publication->delete();
 
+        LogAdminActivityJob::dispatch($request->user()?->name ?? 'Admin', 'Publikasi (API)', 'DELETE', $title);
+
+        clearPublicationCache();
+        
         return $this->successResponse(null, 'Publikasi "' . $title . '" berhasil dihapus!');
+    }
+
+    private function clearPublicationCache(): void
+    {
+        Cache::forget('web.home.latest_publications');
+        Cache::forget('publications.categories');
+        Cache::forget('media_partners.articles');
+        Cache::forget('publications.all.published');
     }
 }

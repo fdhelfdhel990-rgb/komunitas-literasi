@@ -24,10 +24,10 @@
             <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 sm:gap-8 items-center justify-items-center">
                     @forelse ($partners as $partner)
-                        <div class="w-full h-20 sm:h-24 flex items-center justify-center p-2 hover:scale-105 transition-transform duration-200" title="{{ $partner['name'] }}">
+                        <div class="w-full h-20 sm:h-24 flex items-center justify-center p-2 hover:scale-105 transition-transform duration-200" title="{{ data_get($partner, 'name') }}">
                             <img 
-                                src="{{ asset('assets/images/partners/' . $partner['logo']) }}" 
-                                alt="{{ $partner['name'] }}" 
+                                src="{{ asset('assets/images/partners/' . data_get($partner, 'logo')) }}" 
+                                alt="{{ data_get($partner, 'name') }}" 
                                 class="max-h-16 max-w-[180px] w-auto h-auto object-contain"
                                 loading="lazy"
                             >
@@ -86,25 +86,32 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 @forelse ($partnershipArticles as $pub)
-                    <a href="{{ route('publications.show', $pub->slug) }}" class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md hover:border-[#0A2373]/30 transition duration-300 flex flex-col">
+                    @php
+                        $pubImage = data_get($pub, 'featured_image_path');
+                        $pubSlug = data_get($pub, 'slug');
+                        $pubTitle = data_get($pub, 'title');
+                        $pubExcerpt = data_get($pub, 'excerpt');
+                        $pubContent = data_get($pub, 'content', '');
+                    @endphp
+                    <a href="{{ route('publications.show', $pubSlug) }}" class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md hover:border-[#0A2373]/30 transition duration-300 flex flex-col">
                         <div class="aspect-16/10 overflow-hidden bg-slate-100">
                             <img 
-                                src="{{ \Illuminate\Support\Str::startsWith($pub->featured_image_path, ['http://', 'https://']) ? $pub->featured_image_path : ($pub->featured_image_path ? asset('assets/images/publications/'.$pub->featured_image_path) : 'https://placehold.co/600x400?text=No+Image') }}" 
-                                alt="{{ $pub->title }}" 
+                                src="{{ \Illuminate\Support\Str::startsWith($pubImage, ['http://', 'https://']) ? $pubImage : ($pubImage ? asset('assets/images/publications/'.$pubImage) : 'https://placehold.co/600x400?text=No+Image') }}" 
+                                alt="{{ $pubTitle }}" 
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                                 loading="lazy"
                             >
                         </div>
                         <div class="p-5 flex flex-col flex-1">
-                            <span class="publication-category">{{ $pub->category ?? 'Partnership' }}</span>
+                            <span class="publication-category">{{ data_get($pub, 'category') ?? 'Partnership' }}</span>
                             <span class="card-date" style="display: block; margin-bottom: 8px;">
-                                {{ \Carbon\Carbon::parse($pub->published_at)->translatedFormat('d F Y') }}
+                                {{ \Carbon\Carbon::parse(data_get($pub, 'published_at'))->translatedFormat('d F Y') }}
                             </span>
                             <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#0A2373] transition line-clamp-2 mb-2 font-['Poppins']">
-                                {{ $pub->title }}
+                                {{ $pubTitle }}
                             </h3>
                             <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed mt-auto">
-                                {{ $pub->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($pub->content), 120) }}
+                                {{ $pubExcerpt ?? \Illuminate\Support\Str::limit(strip_tags($pubContent), 120) }}
                             </p>
                         </div>
                     </a>

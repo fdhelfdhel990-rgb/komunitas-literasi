@@ -37,7 +37,7 @@ Route::get('/partnership', [MediaPartnerController::class, 'indexPublic'])->name
 // Guest Authentication Routes (Login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 // Authenticated Admin Routes
