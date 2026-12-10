@@ -100,3 +100,9 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
     Route::redirect('/workspace/dashboard', '/admin/dashboard');
 });
+
+Route::get('/docs/api.json', function () {
+    return response()->file(public_path('api.json'), [
+        'Content-Type' => 'application/json',
+    ]);
+})->name('scramble.docs.document');
