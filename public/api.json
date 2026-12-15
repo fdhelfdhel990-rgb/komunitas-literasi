@@ -9,6 +9,11 @@
             "url": "http://localhost:8000/api"
         }
     ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
     "paths": {
         "/admin/dashboard": {
             "get": {
@@ -714,6 +719,7 @@
         "/admin/books": {
             "get": {
                 "operationId": "book.indexAdmin",
+                "summary": "GET /api/admin/books\nDaftar buku untuk admin dengan filter pencarian, genre, penerbit, dan master data",
                 "tags": [
                     "Book"
                 ],
@@ -851,6 +857,7 @@
             },
             "post": {
                 "operationId": "book.store",
+                "summary": "POST /api/admin/books\nMenambahkan buku baru beserta upload cover_image (opsional) dengan izin modul digital_library",
                 "tags": [
                     "Book"
                 ],
@@ -952,6 +959,7 @@
         "/admin/books/{id}": {
             "put": {
                 "operationId": "book.update",
+                "summary": "PUT /api/admin/books/{id}\nMemperbarui data dan gambar sampul buku berdasarkan ID dengan izin modul digital_library",
                 "tags": [
                     "Book"
                 ],
@@ -1067,6 +1075,7 @@
             },
             "delete": {
                 "operationId": "book.destroy",
+                "summary": "DELETE /api/admin/books/{id}\nMenghapus buku beserta file sampulnya berdasarkan ID dengan izin modul digital_library",
                 "tags": [
                     "Book"
                 ],
@@ -2103,6 +2112,7 @@
         "/admin/join-us": {
             "put": {
                 "operationId": "joinUs.updateSettings",
+                "summary": "PUT /api/admin/join-us\nMemperbarui pengaturan pendaftaran volunteer atau collaboration berdasarkan parameter section",
                 "tags": [
                     "JoinUs"
                 ],
@@ -2191,6 +2201,7 @@
         "/admin/events": {
             "post": {
                 "operationId": "joinUs.storeEvent",
+                "summary": "POST /api/admin/events\nMenambahkan event sukarelawan baru beserta poster dan file juknis PDF (opsional)",
                 "tags": [
                     "JoinUs"
                 ],
@@ -2322,6 +2333,7 @@
         "/admin/events/{id}": {
             "put": {
                 "operationId": "joinUs.updateEvent",
+                "summary": "PUT /api/admin/events/{id}\nMemperbarui data, poster, dan dokumen juknis event berdasarkan ID",
                 "tags": [
                     "JoinUs"
                 ],
@@ -2467,6 +2479,7 @@
             },
             "delete": {
                 "operationId": "joinUs.destroyEvent",
+                "summary": "DELETE /api/admin/events/{id}\nMenghapus event sukarelawan beserta file poster dan juknis berdasarkan ID",
                 "tags": [
                     "JoinUs"
                 ],
@@ -2759,6 +2772,7 @@
         "/admin/media-partners": {
             "post": {
                 "operationId": "mediaPartner.store",
+                "summary": "POST /api/admin/media-partners\nMenambahkan logo media partner baru dengan izin modul media_partners",
                 "tags": [
                     "MediaPartner"
                 ],
@@ -2830,6 +2844,7 @@
         "/admin/media-partners/{id}": {
             "put": {
                 "operationId": "mediaPartner.update",
+                "summary": "PUT /api/admin/media-partners/{id}\nMemperbarui nama dan logo media partner berdasarkan ID dengan izin modul media_partners",
                 "tags": [
                     "MediaPartner"
                 ],
@@ -2911,6 +2926,7 @@
             },
             "delete": {
                 "operationId": "mediaPartner.destroy",
+                "summary": "DELETE /api/admin/media-partners/{id}\nMenghapus media partner beserta file logonya berdasarkan ID dengan izin modul media_partners",
                 "tags": [
                     "MediaPartner"
                 ],
@@ -3185,6 +3201,7 @@
         "/admin/publications": {
             "get": {
                 "operationId": "publication.indexAdmin",
+                "summary": "GET /api/admin/publications\nDaftar seluruh artikel publikasi (tayang & draf) untuk admin dengan filter pencarian, kategori, dan status",
                 "tags": [
                     "Publication"
                 ],
@@ -3304,6 +3321,7 @@
             },
             "post": {
                 "operationId": "publication.store",
+                "summary": "POST /api/admin/publications\nMembuat artikel publikasi baru beserta featured_image (opsional) dengan izin modul publikasi",
                 "tags": [
                     "Publication"
                 ],
@@ -3406,6 +3424,7 @@
         "/admin/publications/{id}": {
             "put": {
                 "operationId": "publication.update",
+                "summary": "PUT /api/admin/publications/{id}\nMemperbarui artikel publikasi dan gambar utama berdasarkan ID dengan izin modul publikasi",
                 "tags": [
                     "Publication"
                 ],
@@ -3522,6 +3541,7 @@
             },
             "delete": {
                 "operationId": "publication.destroy",
+                "summary": "DELETE /api/admin/publications/{id}\nMenghapus artikel publikasi beserta gambar utamanya berdasarkan ID dengan izin modul publikasi",
                 "tags": [
                     "Publication"
                 ],
@@ -3750,6 +3770,7 @@
         "/admin/settings": {
             "put": {
                 "operationId": "setting.update",
+                "summary": "PUT /api/admin/settings\nMemperbarui data statistik capaian beranda, alamat, kontak, dan tautan sosial media dengan izin modul identitas_konten",
                 "tags": [
                     "Setting"
                 ],
@@ -4095,6 +4116,7 @@
         "/admin/users": {
             "get": {
                 "operationId": "user.index",
+                "summary": "GET /api/admin/users\nDaftar seluruh akun admin (aktif & nonaktif) beserta ringkasan jumlahnya (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4135,6 +4157,7 @@
             },
             "post": {
                 "operationId": "user.store",
+                "summary": "POST /api/admin/users\nMembuat akun admin baru, mengatur hak akses modul, dan mengirim email undangan (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4233,6 +4256,7 @@
         "/admin/users/{username}": {
             "get": {
                 "operationId": "user.show",
+                "summary": "GET /api/admin/users/{username}\nDetail akun admin beserta hak aksesnya berdasarkan username (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4283,6 +4307,7 @@
             },
             "put": {
                 "operationId": "user.update",
+                "summary": "PUT /api/admin/users/{username}\nMemperbarui profil, password (opsional), dan hak akses modul akun admin (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4393,6 +4418,7 @@
         "/admin/users/{username}/deactivate": {
             "patch": {
                 "operationId": "user.deactivate",
+                "summary": "PATCH /api/admin/users/{username}/deactivate\nMenonaktifkan akun admin (soft delete) dan mencabut semua token API aktifnya (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4445,6 +4471,7 @@
         "/admin/users/{username}/restore": {
             "patch": {
                 "operationId": "user.restore",
+                "summary": "PATCH /api/admin/users/{username}/restore\nMengaktifkan kembali akun admin yang sebelumnya dinonaktifkan (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4497,6 +4524,7 @@
         "/admin/users/{username}/force-delete": {
             "delete": {
                 "operationId": "user.forceDestroy",
+                "summary": "DELETE /api/admin/users/{username}/force-delete\nMenghapus permanen akun admin yang sudah berstatus nonaktif (khusus Super Admin)",
                 "tags": [
                     "User"
                 ],
@@ -4549,6 +4577,7 @@
         "/admin/users/{username}/transfer-super-admin": {
             "post": {
                 "operationId": "user.transferSuperAdmin",
+                "summary": "POST /api/admin/users/{username}/transfer\nMemindahtangankan jabatan Super Admin ke akun admin aktif lain dengan verifikasi password dan konfirmasi TRANSFER",
                 "tags": [
                     "User"
                 ],
@@ -4628,6 +4657,13 @@
         }
     },
     "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        },
         "responses": {
             "ValidationException": {
                 "description": "Validation error",

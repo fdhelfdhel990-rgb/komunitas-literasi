@@ -75,6 +75,10 @@ class JoinUsController extends Controller
         );
     }
 
+    /**
+     * PUT /api/admin/join-us
+     * Memperbarui pengaturan pendaftaran volunteer atau collaboration berdasarkan parameter section.
+     */
     public function updateSettings(Request $request): JsonResponse
     {
         if ($deny = $this->authorizeJoinUs($request)) {
@@ -126,6 +130,10 @@ class JoinUsController extends Controller
         return $this->successResponse($settings[$section], 'Pengaturan Join Us (' . $section . ') berhasil diperbarui!');
     }
 
+    /**
+     * POST /api/admin/events
+     * Menambahkan event sukarelawan baru beserta poster dan file juknis PDF (opsional).
+     */
     public function storeEvent(Request $request): JsonResponse
     {
         if ($deny = $this->authorizeJoinUs($request)) {
@@ -185,6 +193,10 @@ class JoinUsController extends Controller
         return $this->successResponse($this->formatEvent($event), 'Event sukarelawan berhasil ditambahkan!', 201);
     }
 
+    /**
+     * PUT /api/admin/events/{id}
+     * Memperbarui data, poster, dan dokumen juknis event berdasarkan ID.
+     */
     public function updateEvent(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizeJoinUs($request)) {
@@ -268,6 +280,10 @@ class JoinUsController extends Controller
         return $this->successResponse($this->formatEvent($event), 'Event berhasil diperbarui!');
     }
 
+    /**
+     * DELETE /api/admin/events/{id}
+     * Menghapus event sukarelawan beserta file poster dan juknis berdasarkan ID.
+     */
     public function destroyEvent(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizeJoinUs($request)) {

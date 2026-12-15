@@ -30,12 +30,16 @@ class UserController extends Controller
     {
         $formatted = [];
         foreach (User::MODULES as $module) {
-            $formatted[$module] = in_array($module, $selectedModules, true);
+            $formatted[$module] = in_array($module,$selectedModules, true);
         }
 
         return $formatted;
     }
 
+    /**
+     * GET /api/admin/users
+     * Daftar seluruh akun admin (aktif & nonaktif) beserta ringkasan jumlahnya (khusus Super Admin).
+     */
     public function index(Request $request): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
@@ -53,17 +57,21 @@ class UserController extends Controller
                 'active'   => $users->where('status', 'aktif')->whereNull('deleted_at')->count(),
                 'inactive' => $users->filter(fn ($u) => $u->status === 'tidak aktif' || $u->trashed())->count(),
             ],
-            'users'   => $users->map(fn (User $u) => $this->formatUser($u)),
+            'users'   => $users->map(fn (User$u) => $this->formatUser($u)),
         ], 'Daftar akun admin berhasil diambil.');
     }
 
+    /**
+     * POST /api/admin/users
+     * Membuat akun admin baru, mengatur hak akses modul, dan mengirim email undangan (khusus Super Admin).
+     */
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $validated = $request->validate([
+        $validated =$request->validate([
             'name'         => ['required', 'string', 'max:255'],
             'username'     => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9._]+$/', 'not_in:create,edit,invite', 'unique:users,username'],
             'email'        => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -84,13 +92,12 @@ class UserController extends Controller
 
         $emailSent = true;
         try {
-            Mail::to($user->email)->send(new InviteAdminMail($user->name, $user->username, $validated['password']));
-        } catch (\Throwable $e) {
-            $emailSent = false;
+            Mail::to($user->email)->send(new InviteAdminMail($user->name, $user->username,$validated['password']));
+        } catch (\Throwable $e) {$emailSent = false;
             Log::error('Gagal mengirim email undangan admin via API: ' . $e->getMessage());
         }
 
-        $message = $emailSent
+        $message =$emailSent
             ? 'Akun admin "' . $user->name . '" berhasil dibuat dan email undangan telah dikirim.'
             : 'Akun admin "' . $user->name . '" berhasil dibuat, namun email undangan gagal dikirim.';
 
@@ -100,13 +107,17 @@ class UserController extends Controller
         ], $message, 201);
     }
 
-    public function show(Request $request, string $username): JsonResponse
+    /**
+     * GET /api/admin/users/{username}
+     * Detail akun admin beserta hak aksesnya berdasarkan username (khusus Super Admin).
+     */
+    public function show(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $user = User::withTrashed()->where('username', $username)->first();
+        $user = User::withTrashed()->where('username',$username)->first();
         if (! $user) {
             return $this->errorResponse('Akun admin tidak ditemukan.', 404);
         }
@@ -114,32 +125,36 @@ class UserController extends Controller
         return $this->successResponse($this->formatUser($user), 'Detail akun admin berhasil diambil.');
     }
 
-    public function update(Request $request, string $username): JsonResponse
+    /**
+     * PUT /api/admin/users/{username}
+     * Memperbarui profil, password (opsional), dan hak akses modul akun admin (khusus Super Admin).
+     */
+    public function update(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $user = User::withTrashed()->where('username', $username)->first();
+        $user = User::withTrashed()->where('username',$username)->first();
         if (! $user) {
             return $this->errorResponse('Akun admin tidak ditemukan.', 404);
         }
 
-        $isSuperAdmin = $user->isSuperAdmin();
+        $isSuperAdmin =$user->isSuperAdmin();
 
-        $validated = $request->validate([
+        $validated =$request->validate([
             'name'         => ['required', 'string', 'max:255'],
-            'username'     => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9._]+$/', 'not_in:create,edit,invite', 'unique:users,username,' . $user->id],
+            'username'     => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9._]+$/', 'not_in:create,edit,invite', 'unique:users,username,' .$user->id],
             'email'        => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password'     => ['nullable', 'string', 'min:6'],
             'privileges'   => $isSuperAdmin ? ['nullable', 'array'] : ['required', 'array', 'min:1'],
             'privileges.*' => ['required', 'string', 'distinct', 'in:' . implode(',', User::MODULES)],
         ]);
 
-        $user->name = $validated['name'];
-        $user->username = $validated['username'];
-        $user->email = $validated['email'];
-        $user->privileges = $isSuperAdmin
+        $user->name =$validated['name'];
+        $user->username =$validated['username'];
+        $user->email =$validated['email'];
+        $user->privileges =$isSuperAdmin
             ? User::fullPrivileges()
             : $this->formatPrivileges($validated['privileges']);
 
@@ -152,67 +167,81 @@ class UserController extends Controller
         return $this->successResponse($this->formatUser($user), 'Data akun admin berhasil diperbarui.');
     }
 
-    public function deactivate(Request $request, string $username): JsonResponse
+    /**
+     * PATCH /api/admin/users/{username}/deactivate
+     * Menonaktifkan akun admin (soft delete) dan mencabut semua token API aktifnya (khusus Super Admin).
+     */
+    public function deactivate(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $user = User::where('username', $username)->first();
+        $user = User::where('username',$username)->first();
         if (! $user) {
             return $this->errorResponse('Akun admin aktif tidak ditemukan.', 404);
         }
 
-        if ($user->isSuperAdmin() || $request->user()->id === $user->id) {
+        if ($user->isSuperAdmin() || $request->user()->id ===$user->id) {
             return $this->errorResponse('Akun Super Admin tidak dapat dinonaktifkan sebelum jabatan dipindahtangankan.', 422);
         }
 
         $user->tokens()->delete(); // Cabut seluruh token API aktif milik user yang dinonaktifkan
-        $user->update(['status' => 'tidak aktif']);
-        $user->delete();
+        $user->update(['status' => 'tidak aktif']);$user->delete();
 
         return $this->successResponse($this->formatUser($user), 'Akun admin "' . $user->name . '" telah dinonaktifkan.');
     }
 
-    public function restore(Request $request, string $username): JsonResponse
+    /**
+     * PATCH /api/admin/users/{username}/restore
+     * Mengaktifkan kembali akun admin yang sebelumnya dinonaktifkan (khusus Super Admin).
+     */
+    public function restore(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $user = User::onlyTrashed()->where('username', $username)->first();
+        $user = User::onlyTrashed()->where('username',$username)->first();
         if (! $user) {
             return $this->errorResponse('Akun admin nonaktif tidak ditemukan.', 404);
         }
 
-        $user->restore();
-        $user->update(['status' => 'aktif']);
+        $user->restore();$user->update(['status' => 'aktif']);
 
         return $this->successResponse($this->formatUser($user), 'Akun admin "' . $user->name . '" berhasil diaktifkan kembali.');
     }
 
-    public function forceDestroy(Request $request, string $username): JsonResponse
+    /**
+     * DELETE /api/admin/users/{username}/force-delete
+     * Menghapus permanen akun admin yang sudah berstatus nonaktif (khusus Super Admin).
+     */
+    public function forceDestroy(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
         }
 
-        $user = User::onlyTrashed()->where('username', $username)->first();
+        $user = User::onlyTrashed()->where('username',$username)->first();
         if (! $user) {
             return $this->errorResponse('Hanya akun yang sudah dinonaktifkan yang dapat dihapus permanen.', 404);
         }
 
-        if ($user->isSuperAdmin() || $request->user()->id === $user->id) {
+        if ($user->isSuperAdmin() || $request->user()->id ===$user->id) {
             return $this->errorResponse('Akun Super Admin tidak dapat dihapus.', 422);
         }
 
-        $name = $user->name;
+        $name =$user->name;
         $user->forceDelete();
 
         return $this->successResponse(null, 'Akun admin "' . $name . '" telah dihapus secara permanen.');
     }
 
-    public function transferSuperAdmin(Request $request, string $username): JsonResponse
+    /**
+     * POST /api/admin/users/{username}/transfer
+     * Memindahtangankan jabatan Super Admin ke akun admin aktif lain dengan verifikasi password dan konfirmasi TRANSFER.
+     */
+    public function transferSuperAdmin(Request $request, string$username): JsonResponse
     {
         if ($deny = $this->authorizeSuperAdmin($request)) {
             return $deny;
@@ -223,21 +252,20 @@ class UserController extends Controller
             'confirmation' => ['required', 'string', 'in:TRANSFER'],
         ]);
 
-        $currentSuper = $request->user();
-        $targetAdmin = User::where('username', $username)->first();
+        $currentSuper =$request->user();
+        $targetAdmin = User::where('username',$username)->first();
 
         if (! $targetAdmin) {
             return $this->errorResponse('Target admin aktif tidak ditemukan.', 404);
         }
-        if ($targetAdmin->id === $currentSuper->id) {
+        if ($targetAdmin->id ===$currentSuper->id) {
             return $this->errorResponse('Anda sudah menjabat sebagai Super Admin.', 422);
         }
         if ($targetAdmin->status !== 'aktif') {
             return $this->errorResponse('Jabatan Super Admin hanya dapat dipindahkan ke admin berstatus aktif.', 422);
         }
 
-        DB::transaction(function () use ($currentSuper, $targetAdmin) {
-            $targetAdmin->update([
+        DB::transaction(function () use ($currentSuper, $targetAdmin) {$targetAdmin->update([
                 'role'       => 'super-admin',
                 'status'     => 'aktif',
                 'privileges' => User::fullPrivileges(),

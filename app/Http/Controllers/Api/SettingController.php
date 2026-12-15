@@ -27,6 +27,10 @@ class SettingController extends Controller
         );
     }
 
+    /**
+     * PUT /api/admin/settings
+     * Memperbarui data statistik capaian beranda, alamat, kontak, dan tautan sosial media dengan izin modul identitas_konten.
+     */
     public function update(Request $request): JsonResponse
     {
         if (! $request->user()?->canManage('identitas_konten')) {

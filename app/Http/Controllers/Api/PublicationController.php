@@ -99,6 +99,10 @@ class PublicationController extends Controller
         ], 'Detail publikasi berhasil diambil.');
     }
 
+    /**
+     * GET /api/admin/publications
+     * Daftar seluruh artikel publikasi (tayang & draf) untuk admin dengan filter pencarian, kategori, dan status.
+     */
     public function indexAdmin(Request $request): JsonResponse
     {
         $query = Publication::with('user');
@@ -142,6 +146,10 @@ class PublicationController extends Controller
         ], 'Daftar publikasi admin berhasil diambil.');
     }
 
+    /**
+     * POST /api/admin/publications
+     * Membuat artikel publikasi baru beserta featured_image (opsional) dengan izin modul publikasi.
+     */
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->authorizePublications($request)) {
@@ -198,6 +206,10 @@ class PublicationController extends Controller
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Publikasi "' . $publication->title . '" berhasil diterbitkan!', 201);
     }
 
+    /**
+     * PUT /api/admin/publications/{id}
+     * Memperbarui artikel publikasi dan gambar utama berdasarkan ID dengan izin modul publikasi.
+     */
     public function update(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizePublications($request)) {
@@ -269,6 +281,10 @@ class PublicationController extends Controller
         return $this->successResponse((new PublicationResource($publication))->resolve(), 'Perubahan publikasi berhasil disimpan!');
     }
 
+    /**
+     * DELETE /api/admin/publications/{id}
+     * Menghapus artikel publikasi beserta gambar utamanya berdasarkan ID dengan izin modul publikasi.
+     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizePublications($request)) {

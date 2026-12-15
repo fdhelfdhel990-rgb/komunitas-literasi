@@ -99,6 +99,10 @@ class BookController extends Controller
         );
     }
 
+    /**
+     * GET /api/admin/books
+     * Daftar buku untuk admin dengan filter pencarian, genre, penerbit, dan master data.
+     */
     public function indexAdmin(Request $request): JsonResponse
     {
         $query = Book::with(['author', 'publisher', 'genre'])->latest();
@@ -137,6 +141,10 @@ class BookController extends Controller
         ], 'Daftar buku admin berhasil diambil.');
     }
 
+    /**
+     * POST /api/admin/books
+     * Menambahkan buku baru beserta upload cover_image (opsional) dengan izin modul digital_library.
+     */
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->authorizeLibrary($request)) {
@@ -190,6 +198,10 @@ class BookController extends Controller
         return $this->successResponse((new BookResource($book))->resolve(), 'Buku "' . $book->title . '" berhasil ditambahkan.', 201);
     }
 
+    /**
+     * PUT /api/admin/books/{id}
+     * Memperbarui data dan gambar sampul buku berdasarkan ID dengan izin modul digital_library.
+     */
     public function update(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizeLibrary($request)) {
@@ -262,6 +274,10 @@ class BookController extends Controller
         return $this->successResponse((new BookResource($book))->resolve(), 'Data buku berhasil diperbarui.');
     }
 
+    /**
+     * DELETE /api/admin/books/{id}
+     * Menghapus buku beserta file sampulnya berdasarkan ID dengan izin modul digital_library.
+     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizeLibrary($request)) {

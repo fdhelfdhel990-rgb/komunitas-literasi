@@ -57,6 +57,10 @@ class MediaPartnerController extends Controller
         ], 'Data kemitraan dan media partner berhasil diambil.');
     }
 
+    /**
+     * POST /api/admin/media-partners
+     * Menambahkan logo media partner baru dengan izin modul media_partners.
+     */
     public function store(Request $request): JsonResponse
     {
         if ($deny = $this->authorizePartners($request)) {
@@ -88,6 +92,10 @@ class MediaPartnerController extends Controller
         return $this->successResponse($this->formatPartner($partner), 'Logo media partner berhasil ditambahkan!', 201);
     }
 
+    /**
+     * PUT /api/admin/media-partners/{id}
+     * Memperbarui nama dan logo media partner berdasarkan ID dengan izin modul media_partners.
+     */
     public function update(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizePartners($request)) {
@@ -130,6 +138,10 @@ class MediaPartnerController extends Controller
         return $this->successResponse($this->formatPartner($partner), 'Media partner berhasil diperbarui!');
     }
 
+    /**
+     * DELETE /api/admin/media-partners/{id}
+     * Menghapus media partner beserta file logonya berdasarkan ID dengan izin modul media_partners.
+     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         if ($deny = $this->authorizePartners($request)) {
